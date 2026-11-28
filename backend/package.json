@@ -3,12 +3,20 @@
   "version": "1.0.0",
   "private": true,
   "description": "Backend do ServeCE",
-  "main": "src/config/database.js",
+  "main": "src/server.js",
   "scripts": {
-    "db:check": "node src/config/check-database.js"
+    "db:check": "node src/config/check-database.js",
+    "start": "node src/server.js",
+    "test": "node --test"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
     "dotenv": "^16.4.7",
-    "mysql2": "^3.14.0"
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.14.0",
+    "zod": "^4.6.7"
   }
 }
