@@ -1,0 +1,14 @@
+{
+  "name": "servece-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend do ServeCE",
+  "main": "src/config/database.js",
+  "scripts": {
+    "db:check": "node src/config/check-database.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "mysql2": "^3.14.0"
+  }
+}
