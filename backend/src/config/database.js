@@ -1,8 +1,7 @@
-const path = require('node:path');
 const mysql = require('mysql2/promise');
-const dotenv = require('dotenv');
+const { loadEnv } = require('./env');
 
-dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+loadEnv();
 
 function getDatabaseConfig() {
   const { DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD } = process.env;
