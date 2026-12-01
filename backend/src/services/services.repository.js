@@ -120,7 +120,7 @@ async function listPublic(filters) {
   }
 
   if (filters.q !== undefined) {
-    const searchTerm = `%${filters.q.replace(/[\\\\%_]/g, '\\\\$&')}%`;
+    const searchTerm = `%${filters.q.replace(/[%_]/g, '\\    const searchTerm = `%${filters.q.replace(/[\\\\%_]/g, '\\\\$&')}%`;')}%`;
     conditions.push(
       '(s.nome LIKE ? OR s.descricao LIKE ? OR p.nome_perfil LIKE ? OR c.nome LIKE ?)',
     );
@@ -134,9 +134,8 @@ async function listPublic(filters) {
     avaliacao: 'media_avaliacao DESC, ',
   }[filters.ordem] || '';
 
-  const page = filters.page || 1;
+  const requestedPage = filters.page || 1;
   const limit = filters.limit || 12;
-  const offset = (page - 1) * limit;
 
   const [countRows] = await pool.execute(
     `SELECT COUNT(*) AS total
@@ -146,6 +145,9 @@ async function listPublic(filters) {
     values,
   );
   const total = Number(countRows[0]?.total || 0);
+  const totalPages = Math.ceil(total / limit);
+  const page = totalPages === 0 ? 1 : Math.min(requestedPage, totalPages);
+  const offset = (page - 1) * limit;
 
   const [rows] = await pool.execute(
     `${serviceSelect}, reputacao.media_avaliacao
@@ -173,7 +175,7 @@ async function listPublic(filters) {
       page,
       limit,
       total,
-      total_pages: Math.ceil(total / limit),
+      total_pages: totalPages,
     },
   };
 }
