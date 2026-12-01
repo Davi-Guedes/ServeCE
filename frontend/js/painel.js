@@ -3,13 +3,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   const value = (id) => byId(id).value.trim();
   const message = byId('panelMessage');
   const grid = document.querySelector('.dashboard-grid');
+  let serviceListVersion = 0;
   let user;
   let profile;
 
   function report(error) {
     if (error.status === 401) {
       grid.classList.add('hidden');
-      location.replace('login.html');
+      if (!user) return location.replace('login.html');
+      if (modal.open) modal.close();
+      message.textContent = 'Sua sessão expirou. Entre novamente para acessar o painel.';
+      byId('loginAgain').classList.remove('hidden');
+      byId('loginAgain').focus();
     } else {
       message.textContent = error.message;
     }
@@ -47,6 +52,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function renderProfile() {
+    byId('profileMessage').textContent = profile ? '' : 'Para publicar seu primeiro anúncio, crie seu perfil profissional.';
+    byId('startProfile').classList.toggle('hidden', !!profile);
+    byId('proProfileForm').classList.toggle('hidden', !profile);
     byId('nomePerfilInput').value = profile?.nome_perfil || user.nome;
     byId('descricaoPerfilInput').value = profile?.descricao || '';
     byId('statusPerfilSelect').value = profile?.status || 'ativo';
@@ -62,59 +70,98 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   async function loadMyServices() {
-    const { services } = await api('/services/me');
     const list = byId('myServicesList');
+    const counts = byId('serviceCounts');
+    const request = ++serviceListVersion;
     list.replaceChildren();
+    counts.classList.add('hidden');
+    byId('listMessage').textContent = 'Carregando anúncios…';
+    byId('retryServices').classList.add('hidden');
+    let services;
+    try {
+      ({ services } = await api('/services/me'));
+    } catch (error) {
+      if (request !== serviceListVersion) return;
+      if (error.status === 401) return report(error);
+      byId('listMessage').textContent = 'Não foi possível carregar os anúncios. ' + error.message;
+      byId('retryServices').classList.remove('hidden');
+      return;
+    }
+    if (request !== serviceListVersion) return;
+    byId('totalServices').textContent = services.length;
+    byId('activeServices').textContent = services.filter((s) => s.status === 'ativo').length;
+    byId('pausedServices').textContent = services.filter((s) => s.status === 'pausado').length;
+    counts.classList.remove('hidden');
+    byId('listMessage').textContent = services.length ? '' : 'Você ainda não cadastrou anúncios.';
     for (const service of services) {
-      const row = document.createElement('article');
-      row.className = 'item-card';
-      row.innerHTML = '<h3></h3><p class="item-sub"></p><strong></strong><div class="btn-group-inline"><button class="btn-action-sm btn-indigo">Editar anúncio</button><button class="btn-action-sm btn-outline"></button><button class="btn-action-sm btn-danger-soft">Remover</button></div>';
+      const row = byId('ownServiceCard').content.firstElementChild.cloneNode(true);
       row.querySelector('h3').textContent = service.nome;
-      row.querySelector('p').textContent = [service.categoria.nome, service.cidade, service.status].join(' • ');
-      row.querySelector('strong').textContent = servicePrice(service.valor_min);
-      const [edit, toggle, remove] = row.querySelectorAll('button');
+      row.querySelector('.item-sub').textContent = [service.categoria.nome, service.bairro, service.cidade].filter(Boolean).join(' • ');
+      row.querySelector('.item-price-tag').textContent = servicePrice(service.valor_min);
       const active = service.status === 'ativo';
+      const badge = row.querySelector('.status-pill');
+      badge.textContent = active ? 'Ativo' : 'Pausado';
+      badge.classList.add(active ? 'status-ativo' : 'status-pausado');
+      const edit = row.querySelector('[data-edit]');
+      const toggle = row.querySelector('[data-toggle]');
+      const remove = row.querySelector('[data-remove]');
       action(edit, 'click', () => openServiceForm(service));
       toggle.textContent = active ? 'Pausar anúncio' : 'Reativar anúncio';
       action(toggle, 'click', async () => {
         await api('/services/' + service.id, { method: 'PATCH', body: { status: active ? 'pausado' : 'ativo' } });
+        message.textContent = active ? 'Anúncio pausado.' : 'Anúncio reativado.';
         await loadMyServices();
       });
       action(remove, 'click', async () => {
         if (!confirm('Remover este anúncio?')) return;
         await api('/services/' + service.id, { method: 'DELETE' });
+        message.textContent = 'Anúncio removido.';
         await loadMyServices();
       });
       list.append(row);
     }
-    if (!services.length) list.textContent = 'Nenhum anúncio cadastrado.';
   }
 
-  try {
-    ({ user } = await api('/auth/me'));
+  async function loadProfile() {
+    byId('retryProfile').classList.add('hidden');
+    byId('profileMessage').textContent = 'Carregando perfil…';
     try {
       ({ profile } = await api('/profiles/me'));
     } catch (error) {
-      if (error.status !== 404) throw error;
+      if (error.status === 401) return report(error);
+      if (error.status !== 404) {
+        byId('profileStatusBadge').textContent = 'Indisponível';
+        byId('profileMessage').textContent = error.message;
+        byId('retryProfile').classList.remove('hidden');
+        return;
+      }
+      profile = null;
     }
-    renderAccount();
     renderProfile();
-    await loadMyServices();
-    grid.classList.remove('hidden');
-    message.textContent = '';
-  } catch (error) {
-    report(error);
-    return;
   }
 
-  function showTab(tab) {
-    document.querySelectorAll('.sidebar-tab').forEach((button) => button.classList.toggle('active', button.dataset.tab === tab));
-    document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.toggle('hidden', panel.id !== tab));
+  function showTab() {
+    const tabs = document.querySelectorAll('.sidebar-tab');
+    const selected = [...tabs].find((button) => '#' + button.dataset.tab === location.hash) || tabs[0];
+    tabs.forEach((button) => {
+      button.classList.toggle('active', button === selected);
+      if (button === selected) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.tab-panel').forEach((panel) => panel.classList.toggle('hidden', panel.id !== selected.dataset.tab));
   }
   document.querySelectorAll('.sidebar-tab').forEach((button) => {
-    button.onclick = () => showTab(button.dataset.tab);
+    button.onclick = () => { location.hash = button.dataset.tab; };
   });
-  if (location.hash === '#tab-meus-servicos') showTab('tab-meus-servicos');
+  window.addEventListener('hashchange', showTab);
+  byId('startProfile').onclick = () => {
+    byId('proProfileForm').classList.remove('hidden');
+    byId('startProfile').classList.add('hidden');
+    byId('nomePerfilInput').focus();
+  };
+  byId('retrySession').onclick = () => location.reload();
+  action(byId('retryProfile'), 'click', loadProfile);
+  action(byId('retryServices'), 'click', loadMyServices);
 
   action(byId('proProfileForm'), 'submit', async () => {
     const body = { nome_perfil: value('nomePerfilInput'), descricao: value('descricaoPerfilInput') };
@@ -225,4 +272,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       saveButton.disabled = false;
     }
   });
+  try {
+    ({ user } = await api('/auth/me'));
+  } catch (error) {
+    report(error);
+    if (error.status !== 401) byId('retrySession').classList.remove('hidden');
+    return;
+  }
+  renderAccount();
+  showTab();
+  message.textContent = '';
+  grid.classList.remove('hidden');
+  await Promise.all([loadProfile(), loadMyServices()]);
 });

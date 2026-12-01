@@ -37,6 +37,8 @@
 
   <main class="dashboard-main">
     <p id="panelMessage" role="status">Carregando sua conta...</p>
+    <button type="button" id="retrySession" class="btn-action-sm btn-outline hidden">Tentar carregar a conta novamente</button>
+    <a href="login.html" id="loginAgain" class="btn-panel-primary hidden">Entrar novamente</a>
     <div class="dashboard-grid hidden">
       <!-- MENU LATERAL -->
       <aside class="dashboard-sidebar">
@@ -49,15 +51,18 @@
         </div>
 
         <nav class="sidebar-nav" aria-label="Navegação do painel">
+          <span class="sidebar-label">Cliente</span>
           <button type="button" class="sidebar-tab active" data-tab="tab-contratacoes">
             Minhas Contratações
           </button>
+          <span class="sidebar-label">Profissional</span>
           <button type="button" class="sidebar-tab" data-tab="tab-pedidos">
             Pedidos Recebidos
           </button>
           <button type="button" class="sidebar-tab" data-tab="tab-meus-servicos">
             Meus Serviços &amp; Perfil
           </button>
+          <span class="sidebar-label">Cadastro</span>
           <button type="button" class="sidebar-tab" data-tab="tab-conta">
             Minha Conta
           </button>
@@ -74,9 +79,8 @@
             <div>
               <span class="panel-tag">Área do Cliente</span>
               <h1>Minhas Contratações</h1>
-              <p>Acompanhe seus pedidos, confirme a conclusão do serviço e deixe sua avaliação.</p>
             </div>
-            <a href="servicos.html" class="btn-panel-primary">+ Contratar Novo Serviço</a>
+            <a href="servicos.html" class="btn-panel-primary">Explorar serviços</a>
           </div>
 
           <div class="cards-stack" id="clientContractsList">A consulta de contratações ainda não está disponível.</div>
@@ -90,7 +94,6 @@
             <div>
               <span class="panel-tag">Área do Profissional</span>
               <h1>Pedidos Recebidos</h1>
-              <p>Clientes que demonstraram interesse nos seus anúncios. Atualize o atendimento e confirme quando concluir.</p>
             </div>
           </div>
 
@@ -107,7 +110,7 @@
               <h1>Meus Serviços &amp; Perfil</h1>
               <p>Configure seu perfil público e gerencie seus serviços ativos.</p>
             </div>
-            <button type="button" id="openNewServiceModalBtn" class="btn-panel-primary">
+            <button type="button" id="openNewServiceModalBtn" disabled class="btn-panel-primary">
               + Novo Serviço
             </button>
           </div>
@@ -116,10 +119,13 @@
           <div class="white-box-card">
             <div class="box-title-row">
               <h2>Perfil Profissional</h2>
-              <span class="status-pill status-ativo" id="profileStatusBadge">Ativo</span>
+              <span class="status-pill" id="profileStatusBadge">Carregando…</span>
             </div>
 
-            <form id="proProfileForm" class="panel-form-grid">
+            <p id="profileMessage" role="status">Carregando perfil…</p>
+            <button type="button" id="retryProfile" class="btn-action-sm btn-outline hidden">Recarregar perfil</button>
+            <button type="button" id="startProfile" class="btn-panel-primary hidden">Criar perfil profissional</button>
+            <form id="proProfileForm" class="panel-form-grid hidden">
               <div class="form-field">
                 <label for="nomePerfilInput">Nome Profissional / Comercial</label>
                 <input type="text" id="nomePerfilInput" placeholder="Ex: Carlos Eduardo Elétrica" required />
@@ -146,9 +152,30 @@
 
           <!-- Lista de Serviços Cadastrados pelo Prestador -->
           <div class="section-sub-header">
-            <h2>Serviços Cadastrados</h2>
+            <h2>Meus anúncios</h2>
           </div>
+          <dl id="serviceCounts" class="service-counts hidden">
+            <div><dt>Total de anúncios</dt><dd id="totalServices"></dd></div>
+            <div><dt>Ativos</dt><dd id="activeServices"></dd></div>
+            <div><dt>Pausados</dt><dd id="pausedServices"></dd></div>
+          </dl>
+          <p id="listMessage" role="status">Carregando anúncios…</p>
+          <button type="button" id="retryServices" class="btn-action-sm btn-outline hidden">Recarregar anúncios</button>
           <div class="cards-stack" id="myServicesList"></div>
+          <template id="ownServiceCard">
+            <article class="item-card">
+              <div class="item-card-top"><h3></h3><span class="status-pill"></span></div>
+              <p class="item-sub"></p>
+              <div class="item-actions-bar">
+                <strong class="item-price-tag"></strong>
+                <div class="btn-group-inline">
+                  <button type="button" class="btn-action-sm btn-indigo" data-edit>Editar anúncio</button>
+                  <button type="button" class="btn-action-sm btn-outline" data-toggle></button>
+                  <button type="button" class="btn-action-sm btn-danger-soft" data-remove>Remover</button>
+                </div>
+              </div>
+            </article>
+          </template>
         </div>
 
         <!-- =========================================
