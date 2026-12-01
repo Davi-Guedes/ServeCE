@@ -51,6 +51,16 @@ const updateServiceSchema = z
   .strict()
   .refine((data) => Object.keys(data).length > 0, 'Informe ao menos um campo para atualizar.');
 
+const positiveQueryInteger = (maximum, label, defaultValue) =>
+  z
+    .string()
+    .regex(/^[1-9]\\d*$/, `${label} deve ser um inteiro positivo.`)
+    .transform(Number)
+    .refine(Number.isSafeInteger, `${label} inválido.`)
+    .refine((value) => value <= maximum, `${label} excede o limite permitido.`)
+    .optional()
+    .default(defaultValue);
+
 const serviceSearchSchema = z
   .object({
     ordem: z.enum(['recentes', 'menor-preco', 'maior-preco', 'avaliacao']).optional(),
@@ -58,6 +68,8 @@ const serviceSearchSchema = z
     categoria_id: positiveIdFromPath.optional(),
     cidade: z.string().trim().min(1).max(80).optional(),
     bairro: z.string().trim().min(1).max(80).optional(),
+    page: positiveQueryInteger(1000000, 'A página', 1),
+    limit: positiveQueryInteger(50, 'O limite', 12),
   })
   .strict();
 
