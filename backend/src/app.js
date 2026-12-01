@@ -8,6 +8,7 @@ const adminRoutes = require('./admin/admin.routes');
 const profilesRoutes = require('./profiles/profiles.routes');
 const categoriesRoutes = require('./categories/categories.routes');
 const servicesRoutes = require('./services/services.routes');
+const contractsRoutes = require('./contracts/contracts.routes');
 const errorHandler = require('./common/middlewares/error-handler');
 const notFound = require('./common/middlewares/not-found');
 
@@ -33,6 +34,7 @@ app.use('/api/profiles', profilesRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/categories', categoriesRoutes);
 app.use('/api/services', servicesRoutes);
+app.use('/api/contracts', contractsRoutes);
 app.use(express.static(path.resolve(__dirname, '../../frontend')));
 app.use(notFound);
 app.use(errorHandler);
