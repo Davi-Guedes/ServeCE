@@ -120,7 +120,7 @@ async function listPublic(filters) {
   }
 
   if (filters.q !== undefined) {
-    const searchTerm = `%${filters.q.replace(/[%_]/g, '\\    const searchTerm = `%${filters.q.replace(/[\\\\%_]/g, '\\\\$&')}%`;')}%`;
+    const searchTerm = '%' + filters.q.replace(/[\\%_]/g, (character) => '\\' + character) + '%';
     conditions.push(
       '(s.nome LIKE ? OR s.descricao LIKE ? OR p.nome_perfil LIKE ? OR c.nome LIKE ?)',
     );
