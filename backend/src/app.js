@@ -1,3 +1,4 @@
+const path = require('node:path');
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
@@ -32,6 +33,7 @@ app.use('/api/profiles', profilesRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/categories', categoriesRoutes);
 app.use('/api/services', servicesRoutes);
+app.use(express.static(path.resolve(__dirname, '../../frontend')));
 app.use(notFound);
 app.use(errorHandler);
 

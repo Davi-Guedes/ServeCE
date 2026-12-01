@@ -28,8 +28,9 @@ const serviceSelect = `SELECT
         ORDER BY t_primary.id
         LIMIT 1
       )
-    ) AS telefone
-  FROM servicos s
+    ) AS telefone`;
+
+const serviceFrom = `FROM servicos s
   INNER JOIN categorias c ON c.id = s.categoria_id
   INNER JOIN perfis_profissionais p ON p.id = s.perfil_id`;
 
@@ -126,21 +127,38 @@ async function listPublic(filters) {
     values.push(searchTerm, searchTerm, searchTerm, searchTerm);
   }
 
+  const orderBy = {
+    'menor-preco': 's.valor_min IS NULL, s.valor_min ASC, ',
+    'maior-preco': 's.valor_min IS NULL, s.valor_min DESC, ',
+    avaliacao: 'media_avaliacao DESC, ',
+  }[filters.ordem] || '';
+
   const [rows] = await pool.execute(
-    `${serviceSelect}
+    `${serviceSelect}, reputacao.media_avaliacao
+     ${serviceFrom}
      INNER JOIN usuarios u ON u.id = p.usuario_id
+     LEFT JOIN (
+       SELECT sa.perfil_id, AVG(a.nota) AS media_avaliacao
+       FROM avaliacoes a
+       INNER JOIN contratacoes ct ON ct.id = a.contratacao_id
+       INNER JOIN servicos sa ON sa.id = ct.servico_id
+       GROUP BY sa.perfil_id
+     ) reputacao ON reputacao.perfil_id = p.id
      WHERE ${conditions.join(' AND ')}
-     ORDER BY s.criado_em DESC, s.id DESC
+     ORDER BY ${orderBy}s.criado_em DESC, s.id DESC
      LIMIT 50`,
     values,
   );
 
-  return rows.map(mapService);
+  return rows.map((row) => ({
+    ...mapService(row),
+    media_avaliacao: row.media_avaliacao == null ? null : Number(row.media_avaliacao),
+  }));
 }
 
 async function listMine(userId) {
   const [rows] = await pool.execute(
-    `${serviceSelect}
+    `${serviceSelect} ${serviceFrom}
      WHERE p.usuario_id = ? AND s.status <> 'removido'
      ORDER BY s.criado_em DESC, s.id DESC`,
     [userId],
@@ -171,7 +189,7 @@ async function createForProfile(profileId, data) {
 
 async function findOwnedById(userId, serviceId) {
   const [rows] = await pool.execute(
-    `${serviceSelect}
+    `${serviceSelect} ${serviceFrom}
      WHERE p.usuario_id = ? AND s.id = ? AND s.status <> 'removido'
      LIMIT 1`,
     [userId, serviceId],
@@ -227,7 +245,7 @@ async function removeOwned(userId, serviceId) {
 
 async function findById(serviceId) {
   const [rows] = await pool.execute(
-    `${serviceSelect}
+    `${serviceSelect} ${serviceFrom}
      WHERE s.id = ?
      LIMIT 1`,
     [serviceId],

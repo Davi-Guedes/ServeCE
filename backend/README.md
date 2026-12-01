@@ -46,6 +46,8 @@ Inicie a API:
 npm start
 ```
 
+Com o servidor em execução, abra http://localhost:3000 para usar o site e a API na mesma origem.
+
 Rotas implementadas:
 
 | Método | Rota | Acesso | Descrição |
@@ -142,6 +144,8 @@ Rotas disponíveis:
 O cadastro exige `nome` e `categoria_id`; `descricao`, `valor_min`, `bairro`, `cidade` e `telefone_id` são opcionais. O valor pode ser `null` para indicar preço a combinar. A cidade assume `Sobral` quando omitida. O telefone selecionado precisa pertencer à conta autenticada.
 
 Um serviço só pode ser cadastrado por uma conta com perfil profissional ativo. Cada proprietário só pode editar, pausar, reativar ou remover seus próprios anúncios. A remoção é lógica (`status = removido`) para preservar contratações e avaliações existentes. A busca pública retorna somente serviços, categorias, perfis e contas ativos, com limite de 50 resultados por requisição.
+
+O catálogo aceita o parâmetro opcional `ordem` com os valores `recentes`, `menor-preco`, `maior-preco` e `avaliacao`. A ordenação é aplicada antes do limite de 50 resultados. A resposta inclui `media_avaliacao` do perfil, que vale `null` enquanto não houver avaliações.
 
 Exemplo de busca:
 

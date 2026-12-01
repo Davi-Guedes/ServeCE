@@ -65,3 +65,10 @@ test('service search validates category ids and rejects unknown filters', () => 
   assert.equal(serviceSearchSchema.safeParse({ status: 'pausado' }).success, false);
   assert.equal(serviceIdSchema.safeParse('0').success, false);
 });
+
+test('service search accepts the catalog sort options only', () => {
+  for (const ordem of ['recentes', 'menor-preco', 'maior-preco', 'avaliacao']) {
+    assert.equal(serviceSearchSchema.safeParse({ ordem }).success, true);
+  }
+  assert.equal(serviceSearchSchema.safeParse({ ordem: 'desconhecida' }).success, false);
+});

@@ -54,7 +54,7 @@
           </svg>
           <input
             type="text"
-            id="searchInput"
+            id="searchInput" maxlength="120"
             placeholder="Busque por serviço ou profissional (ex: eletricista, diarista, fotógrafo...)"
             autocomplete="off"
           />
@@ -80,18 +80,10 @@
   <main class="catalog-main">
     <div class="categories-strip" id="categoryPills">
       <button class="cat-pill active" data-category="todos">Todos</button>
-      <button class="cat-pill" data-category="Manutenção">Manutenção &amp; Elétrica</button>
-      <button class="cat-pill" data-category="Hidráulica">Hidráulica</button>
-      <button class="cat-pill" data-category="Construção">Construção &amp; Reformas</button>
-      <button class="cat-pill" data-category="Limpeza">Limpeza &amp; Diaristas</button>
-      <button class="cat-pill" data-category="Jardinagem">Jardinagem</button>
-      <button class="cat-pill" data-category="Beleza">Barbearia &amp; Beleza</button>
-      <button class="cat-pill" data-category="Fotografia">Fotografia &amp; Eventos</button>
-      <button class="cat-pill" data-category="Assistência">Assistência Técnica</button>
     </div>
 
     <div class="results-toolbar">
-      <p id="resultsCount" class="results-count">Carregando serviços...</p>
+      <p id="resultsCount" role="status" class="results-count">Carregando serviços...</p>
       <div class="sort-box">
         <label for="sortSelect">Ordenar por:</label>
         <select id="sortSelect">
@@ -105,6 +97,26 @@
 
     <!-- Grade de Cards de Serviços -->
     <div class="services-grid" id="servicesGrid"></div>
+    <template id="serviceCard">
+      <article class="service-card">
+        <div class="card-photo-wrap">
+          <a class="card-photo-link" aria-label="Ver perfil profissional"><img src="../assets/fundo_servicos.png" alt="" /></a>
+          <div class="card-photo-badges"><span class="card-category"></span><span class="card-rating"></span></div>
+        </div>
+        <div class="card-body-content">
+          <div><h2 class="card-title"></h2><p class="card-desc"></p></div>
+          <div>
+            <div class="card-provider-row">
+              <a class="provider-profile-link"><strong></strong><span></span></a>
+              <a class="btn-view-profile">Ver perfil</a>
+            </div>
+            <div class="card-footer"><div class="card-price"><span>Valor mínimo</span><strong></strong></div>
+              <button type="button" class="btn-hire-service">Ver detalhes</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </template>
 
     <!-- Estado Vazio -->
     <div class="empty-state hidden" id="emptyState">
@@ -132,15 +144,8 @@
         <span class="modal-rating" id="modalRating">★ 5.0</span>
       </div>
 
-      <form id="requestServiceForm" class="request-form">
-        <label for="requestDate">Data desejada para o atendimento</label>
-        <input type="date" id="requestDate" required />
-
-        <label for="requestNotes">Detalhes do que você precisa (opcional)</label>
-        <textarea id="requestNotes" rows="3" placeholder="Ex: Preciso instalar 2 tomadas e revisar o disjuntor..."></textarea>
-
-        <button type="submit" class="btn-confirm-request">Confirmar Solicitação</button>
-      </form>
+      <a id="contactService" class="btn-confirm-request" target="_blank" rel="noopener">Conversar no WhatsApp</a>
+      <span id="noServicePhone">Telefone indisponível.</span>
     </div>
   </div>
 
@@ -164,6 +169,7 @@
     </div>
   </footer>
 
+  <script src="../js/api.js"></script>
   <script src="../js/servicos.js"></script>
 </body>
 </html>
