@@ -190,15 +190,15 @@
     </div>
   </main>
 
-  <!-- MODAL 1: CADASTRAR NOVO SERVIÇO (tabela servicos) -->
-  <div class="modal-backdrop hidden" id="newServiceModal" role="dialog" aria-modal="true">
+  <!-- Formulário compartilhado de cadastro e edição de anúncios -->
+  <dialog id="newServiceModal" aria-labelledby="serviceTitle">
     <div class="modal-card">
-      <button type="button" class="modal-close" id="closeNewServiceModal">&times;</button>
-      <span class="modal-category-tag">Novo Anúncio</span>
-      <h2>Cadastrar Serviço</h2>
+      <button type="button" class="modal-close" id="closeNewServiceModal" aria-label="Fechar formulário">&times;</button>
+      <span class="modal-category-tag">Anúncio</span>
+      <h2 id="serviceTitle">Cadastrar serviço</h2>
       <p class="modal-provider">Preencha os dados do serviço que você oferece.</p>
 
-      <p id="serviceMessage" role="alert"></p>
+      <p id="serviceMessage" role="status"></p>
       <form id="newServiceForm" class="request-form">
         <label for="srvNome">Título do Serviço</label>
         <input type="text" id="srvNome" placeholder="Ex: Instalação de Chuveiro e Tomadas" maxlength="120" required />
@@ -207,33 +207,35 @@
           <div>
             <label for="srvCategoria">Categoria</label>
             <select id="srvCategoria" required></select>
+            <small id="categoryHint"></small>
           </div>
 
           <div>
             <label for="srvValorMin">Valor Mínimo (R$) — opcional</label>
-            <input type="number" id="srvValorMin" step="0.01" min="0" placeholder="Vazio = A combinar" />
+            <input type="number" id="srvValorMin" step="0.01" min="0" max="99999999.99" placeholder="Vazio = A combinar" />
           </div>
         </div>
 
         <div class="two-col-inputs">
           <div>
             <label for="srvCidade">Cidade</label>
-            <input type="text" id="srvCidade" value="Sobral" required />
+            <input type="text" id="srvCidade" maxlength="80" value="Sobral" required />
           </div>
           <div>
             <label for="srvBairro">Bairro</label>
-            <input type="text" id="srvBairro" placeholder="Ex: Centro, Junco, Derby..." />
+            <input type="text" id="srvBairro" maxlength="80" placeholder="Ex: Centro, Junco, Derby..." />
           </div>
         </div>
 
 
-        <label for="srvDescricao">Descrição detalhada</label>
-        <textarea id="srvDescricao" rows="3" placeholder="Explique o que está incluso no serviço..." required></textarea>
+        <label for="srvDescricao">Descrição (opcional)</label>
+        <textarea id="srvDescricao" rows="3" placeholder="Explique o que está incluso no serviço..." maxlength="5000"></textarea>
 
-        <button type="submit" class="btn-confirm-request">Publicar Serviço</button>
+        <button type="submit" id="saveService" class="btn-confirm-request">Publicar anúncio</button>
+        <button type="button" id="cancelService" class="btn-action-sm btn-outline">Cancelar</button>
       </form>
     </div>
-  </div>
+  </dialog>
 
   <!-- Rodapé Institucional -->
   <footer class="site-footer">

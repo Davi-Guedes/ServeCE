@@ -68,12 +68,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     for (const service of services) {
       const row = document.createElement('article');
       row.className = 'item-card';
-      row.innerHTML = '<h3></h3><p class="item-sub"></p><strong></strong><div class="btn-group-inline"><button class="btn-action-sm btn-outline"></button><button class="btn-action-sm btn-danger-soft">Remover</button></div>';
+      row.innerHTML = '<h3></h3><p class="item-sub"></p><strong></strong><div class="btn-group-inline"><button class="btn-action-sm btn-indigo">Editar anúncio</button><button class="btn-action-sm btn-outline"></button><button class="btn-action-sm btn-danger-soft">Remover</button></div>';
       row.querySelector('h3').textContent = service.nome;
       row.querySelector('p').textContent = [service.categoria.nome, service.cidade, service.status].join(' • ');
       row.querySelector('strong').textContent = servicePrice(service.valor_min);
-      const [toggle, remove] = row.querySelectorAll('button');
+      const [edit, toggle, remove] = row.querySelectorAll('button');
       const active = service.status === 'ativo';
+      action(edit, 'click', () => openServiceForm(service));
       toggle.textContent = active ? 'Pausar anúncio' : 'Reativar anúncio';
       action(toggle, 'click', async () => {
         await api('/services/' + service.id, { method: 'PATCH', body: { status: active ? 'pausado' : 'ativo' } });
@@ -132,23 +133,96 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   const modal = byId('newServiceModal');
-  action(byId('openNewServiceModalBtn'), 'click', async () => {
-    const { categories } = await api('/categories');
-    if (!categories.length) throw new Error('Nenhuma categoria disponível.');
-    byId('srvCategoria').replaceChildren(...categories.map((c) => new Option(c.nome, c.id)));
-    byId('serviceMessage').textContent = '';
-    modal.classList.remove('hidden');
-  });
-  byId('closeNewServiceModal').onclick = () => modal.classList.add('hidden');
-  action(byId('newServiceForm'), 'submit', async () => {
+  const form = byId('newServiceForm');
+  const select = byId('srvCategoria');
+  const saveButton = byId('saveService');
+  let editing;
+  let categoriesRequest;
+  let saving = false;
+
+  async function openServiceForm(service = null) {
+    if (modal.open) return;
+    editing = service;
+    form.reset();
+    select.replaceChildren();
+    byId('srvNome').value = service?.nome ?? '';
+    byId('srvCidade').value = service?.cidade ?? 'Sobral';
+    byId('srvBairro').value = service?.bairro ?? '';
+    byId('srvValorMin').value = service?.valor_min ?? '';
+    byId('srvDescricao').value = service?.descricao ?? '';
+    byId('serviceTitle').textContent = service ? 'Editar serviço' : 'Cadastrar serviço';
+    saveButton.textContent = service ? 'Salvar alterações' : 'Publicar anúncio';
+    byId('categoryHint').textContent = '';
+    byId('serviceMessage').textContent = 'Carregando categorias…';
+    saveButton.disabled = true;
+    modal.showModal();
+    byId('srvNome').focus();
+    const request = new AbortController();
+    categoriesRequest = request;
+    try {
+      const { categories } = await api('/categories', { signal: request.signal });
+      if (request.signal.aborted) return;
+      select.replaceChildren(new Option('Selecione a categoria', ''), ...categories.map((c) => new Option(c.nome, c.id)));
+      if (service && !categories.some((c) => c.id === service.categoria.id)) {
+        select.add(new Option(service.categoria.nome + ' (desativada)', service.categoria.id));
+        byId('categoryHint').textContent = 'Esta categoria foi desativada. Você pode mantê-la ou escolher uma categoria ativa.';
+      }
+      select.value = service ? String(service.categoria.id) : '';
+      saveButton.disabled = !service && !categories.length;
+      byId('serviceMessage').textContent = saveButton.disabled ? 'Nenhuma categoria ativa para publicar.' : '';
+    } catch (error) {
+      if (request.signal.aborted) return;
+      if (error.status === 401) report(error);
+      byId('serviceMessage').textContent = error.message;
+    }
+  }
+
+  action(byId('openNewServiceModalBtn'), 'click', () => openServiceForm());
+  function cancelService() {
+    if (!saving) modal.close();
+  }
+  byId('closeNewServiceModal').onclick = byId('cancelService').onclick = cancelService;
+  modal.addEventListener('cancel', (event) => { if (saving) event.preventDefault(); });
+  modal.addEventListener('close', () => categoriesRequest?.abort());
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (saveButton.disabled || saving) return;
     const price = value('srvValorMin');
-    await api('/services', { method: 'POST', body: {
-      nome: value('srvNome'), categoria_id: Number(value('srvCategoria')), cidade: value('srvCidade'),
-      bairro: value('srvBairro'), descricao: value('srvDescricao'), valor_min: price ? Number(price) : null,
-    } });
-    byId('newServiceForm').reset();
-    modal.classList.add('hidden');
-    await loadMyServices();
-    message.textContent = 'Anúncio publicado.';
+    const fields = {
+      nome: value('srvNome'), categoria_id: Number(select.value), cidade: value('srvCidade'),
+      bairro: value('srvBairro') || null, descricao: value('srvDescricao') || null,
+      valor_min: price === '' ? null : Number(price),
+    };
+    if (!fields.nome || !fields.cidade) {
+      byId('serviceMessage').textContent = 'Informe o nome do serviço e a cidade.';
+      byId(fields.nome ? 'srvCidade' : 'srvNome').focus();
+      return;
+    }
+    if (editing) {
+      for (const field of Object.keys(fields)) {
+        const previous = field === 'categoria_id' ? editing.categoria.id : editing[field];
+        if (fields[field] === previous) delete fields[field];
+      }
+      if (!Object.keys(fields).length) {
+        byId('serviceMessage').textContent = 'Nenhuma alteração para salvar.';
+        return;
+      }
+    }
+    saving = true;
+    saveButton.disabled = true;
+    byId('serviceMessage').textContent = 'Salvando anúncio…';
+    try {
+      await api(editing ? '/services/' + editing.id : '/services', { method: editing ? 'PATCH' : 'POST', body: fields });
+      modal.close();
+      message.textContent = editing ? 'Anúncio atualizado.' : 'Anúncio publicado.';
+      await loadMyServices();
+    } catch (error) {
+      if (error.status === 401 || !modal.open) report(error);
+      else byId('serviceMessage').textContent = error.message;
+    } finally {
+      saving = false;
+      saveButton.disabled = false;
+    }
   });
 });

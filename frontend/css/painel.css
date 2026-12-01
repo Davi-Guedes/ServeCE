@@ -584,3 +584,23 @@
     grid-template-columns: 1fr;
   }
 }
+
+#newServiceModal {
+  margin: auto;
+  padding: 0;
+  width: min(520px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  border: 0;
+  border-radius: 30px;
+  color: inherit;
+}
+
+#newServiceModal::backdrop {
+  background: rgba(11, 0, 84, 0.65);
+}
+
+#newServiceModal :focus-visible {
+  outline: 2px solid #11007A;
+  outline-offset: 2px;
+}
