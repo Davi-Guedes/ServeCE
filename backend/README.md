@@ -145,6 +145,8 @@ O cadastro exige `nome` e `categoria_id`; `descricao`, `valor_min`, `bairro`, `c
 
 Um serviço só pode ser cadastrado por uma conta com perfil profissional ativo. Cada proprietário só pode editar, pausar, reativar ou remover seus próprios anúncios. A remoção é lógica (`status = removido`) para preservar contratações e avaliações existentes. A busca pública retorna somente serviços, categorias, perfis e contas ativos e utiliza paginação no servidor. Os parâmetros `page` e `limit` são opcionais: a página padrão é `1`, o tamanho padrão é `12` e o tamanho máximo permitido é `50`. Valores inválidos ou fora desses limites são rejeitados. A resposta informa a página atual, o tamanho da página, a quantidade total de resultados e a quantidade total de páginas. Se for solicitada uma página maior que a última, a API retorna a última página disponível; quando não há resultados, `total_pages` é `0`.
 
+A busca textual utiliza o parâmetro opcional `q`, com até 120 caracteres. O termo é pesquisado por correspondência parcial nos campos nome e descrição do serviço, nome do perfil profissional e nome da categoria. A busca é feita no MySQL e combina com os filtros de categoria, cidade e bairro; caracteres curinga `%` e `_` digitados pelo usuário são tratados como texto literal.
+
 O catálogo aceita o parâmetro opcional `ordem` com os valores `recentes`, `menor-preco`, `maior-preco` e `avaliacao`. A ordenação é aplicada antes do limite e do deslocamento da página. A resposta inclui `media_avaliacao` do perfil, que vale `null` enquanto não houver avaliações.
 
 Exemplos de busca:
