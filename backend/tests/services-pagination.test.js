@@ -105,3 +105,70 @@ test('public service listing clamps a page beyond the last page', async (t) => {
   });
   assert.deepEqual(calls[1].values, [5, 10]);
 });
+
+
+test('public service listing applies neighborhood and price filters to count and page queries', async (t) => {
+  const calls = [];
+  t.mock.method(pool, 'execute', async (sql, values) => {
+    calls.push({ sql, values });
+    if (sql.includes('SELECT COUNT(*) AS total')) return [[{ total: 4 }]];
+    return [[]];
+  });
+
+  const result = await servicesRepository.listPublic({
+    categoria_id: 2,
+    cidade: 'Sobral',
+    bairro: 'Centro',
+    preco_min: 50,
+    preco_max: 250,
+    q: 'eletricista',
+    page: 1,
+    limit: 12,
+  });
+
+  const expectedValues = [
+    2,
+    'Sobral',
+    'Centro',
+    50,
+    250,
+    '%eletricista%',
+    '%eletricista%',
+    '%eletricista%',
+    '%eletricista%',
+  ];
+
+  for (const call of calls) {
+    assert.ok(call.sql.includes('s.categoria_id = ?'));
+    assert.ok(call.sql.includes('s.cidade = ?'));
+    assert.ok(call.sql.includes('s.bairro = ?'));
+    assert.ok(call.sql.includes('s.valor_min >= ?'));
+    assert.ok(call.sql.includes('s.valor_min <= ?'));
+    assert.ok(call.sql.includes('s.nome LIKE ?'));
+    assert.deepEqual(call.values.slice(0, expectedValues.length), expectedValues);
+  }
+
+  assert.deepEqual(calls[1].values, [...expectedValues, 12, 0]);
+  assert.deepEqual(result.pagination, {
+    page: 1,
+    limit: 12,
+    total: 4,
+    total_pages: 1,
+  });
+});
+
+test('public service listing supports a one-sided maximum price filter', async (t) => {
+  const calls = [];
+  t.mock.method(pool, 'execute', async (sql, values) => {
+    calls.push({ sql, values });
+    if (sql.includes('SELECT COUNT(*) AS total')) return [[{ total: 2 }]];
+    return [[]];
+  });
+
+  await servicesRepository.listPublic({ preco_max: 100, page: 1, limit: 12 });
+
+  assert.ok(calls[0].sql.includes('s.valor_min <= ?'));
+  assert.ok(!calls[0].sql.includes('s.valor_min >= ?'));
+  assert.deepEqual(calls[0].values, [100]);
+  assert.deepEqual(calls[1].values, [100, 12, 0]);
+});
