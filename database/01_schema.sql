@@ -99,6 +99,7 @@ CREATE TABLE avaliacoes (
   contratacao_id INT NOT NULL UNIQUE,
   nota           TINYINT NOT NULL,
   comentario     TEXT,
+  moderacao ENUM('publicada', 'comentario_oculto', 'oculta') NOT NULL DEFAULT 'publicada',
   data           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (contratacao_id) REFERENCES contratacoes(id),
   CHECK (nota BETWEEN 1 AND 5)
