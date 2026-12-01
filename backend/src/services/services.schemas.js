@@ -61,6 +61,13 @@ const positiveQueryInteger = (maximum, label, defaultValue) =>
     .optional()
     .default(defaultValue);
 
+const priceQuerySchema = (label) =>
+  z
+    .string()
+    .regex(/^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/, `${label} deve ser um valor monetário válido com até duas casas decimais.`)
+    .transform(Number)
+    .optional();
+
 const serviceSearchSchema = z
   .object({
     ordem: z.enum(['recentes', 'menor-preco', 'maior-preco', 'avaliacao']).optional(),
@@ -68,10 +75,22 @@ const serviceSearchSchema = z
     categoria_id: positiveIdFromPath.optional(),
     cidade: z.string().trim().min(1).max(80).optional(),
     bairro: z.string().trim().min(1).max(80).optional(),
+    preco_min: priceQuerySchema('O preço mínimo'),
+    preco_max: priceQuerySchema('O preço máximo'),
     page: positiveQueryInteger(1000000, 'A página', 1),
     limit: positiveQueryInteger(50, 'O limite', 12),
   })
-  .strict();
+  .strict()
+  .refine(
+    (filters) =>
+      filters.preco_min === undefined ||
+      filters.preco_max === undefined ||
+      filters.preco_min <= filters.preco_max,
+    {
+      message: 'O preço máximo deve ser maior ou igual ao preço mínimo.',
+      path: ['preco_max'],
+    },
+  );
 
 const serviceIdSchema = positiveIdFromPath;
 
