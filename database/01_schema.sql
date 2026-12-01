@@ -32,12 +32,16 @@ CREATE TABLE usuarios (
 
 -- 2. Telefones (atributo multivalorado de usuário: 1 usuário -> N telefones)
 CREATE TABLE telefones (
-  id         INT AUTO_INCREMENT PRIMARY KEY,
+  id INT AUTO_INCREMENT PRIMARY KEY,
   usuario_id INT NOT NULL,
   numero     VARCHAR(15) NOT NULL,   -- só dígitos, com DDD
   principal  BOOLEAN NOT NULL DEFAULT FALSE,
+  usuario_principal_id INT GENERATED ALWAYS AS (
+    CASE WHEN principal = TRUE THEN usuario_id ELSE NULL END
+  ) STORED,
   FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
-  UNIQUE (usuario_id, numero)
+  UNIQUE (usuario_id, numero),
+  UNIQUE KEY uq_telefones_um_principal (usuario_principal_id)
 );
 
 -- 3. Perfis profissionais (no máximo 1 por usuário)
