@@ -25,3 +25,27 @@ test('contract creation rejects client-supplied ownership and extra fields', () 
     false,
   );
 });
+
+const { confirmConclusionSchema, contractIdSchema } = require('../src/contracts/contracts.schemas');
+
+test('conclusion confirmation accepts only an explicit boolean answer', () => {
+  assert.equal(confirmConclusionSchema.safeParse({ foi_atendido: true }).success, true);
+  assert.equal(confirmConclusionSchema.safeParse({ foi_atendido: false }).success, true);
+  for (const foi_atendido of [undefined, null, 0, 1, 'sim', 'não']) {
+    assert.equal(confirmConclusionSchema.safeParse({ foi_atendido }).success, false);
+  }
+});
+
+test('conclusion confirmation rejects extra fields and client identity injection', () => {
+  assert.equal(
+    confirmConclusionSchema.safeParse({ foi_atendido: true, usuario_id: 99 }).success,
+    false,
+  );
+});
+
+test('contract route identifier accepts positive integer strings only', () => {
+  assert.equal(contractIdSchema.safeParse('12').data, 12);
+  for (const value of ['0', '-1', '1.5', 'abc', '']) {
+    assert.equal(contractIdSchema.safeParse(value).success, false);
+  }
+});
