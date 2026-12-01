@@ -114,11 +114,12 @@ BEGIN
         SELECT 1
         FROM contratacoes
         WHERE id = NEW.contratacao_id
+          AND status = 'atendido'
           AND conclusao_confirmada_cliente_em IS NOT NULL
           AND conclusao_confirmada_prestador_em IS NOT NULL
     ) THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'A avaliação exige a confirmação de conclusão das duas partes.';
+            SET MESSAGE_TEXT = 'A avaliação exige uma contratação atendida e confirmada pelas duas partes.';
     END IF;
 END$$
 
