@@ -119,3 +119,37 @@ test('service search trims the text query and rejects empty or oversized terms',
   assert.equal(serviceSearchSchema.safeParse({ q: '   ' }).success, false);
   assert.equal(serviceSearchSchema.safeParse({ q: 'a'.repeat(121) }).success, false);
 });
+
+
+test('service search accepts valid minimum and maximum price filters', () => {
+  const result = serviceSearchSchema.safeParse({
+    preco_min: '50',
+    preco_max: '250.90',
+  });
+
+  assert.equal(result.success, true);
+  assert.equal(result.data.preco_min, 50);
+  assert.equal(result.data.preco_max, 250.9);
+});
+
+test('service search accepts zero as a price and a single-sided price range', () => {
+  const minimumOnly = serviceSearchSchema.safeParse({ preco_min: '0' });
+  const maximumOnly = serviceSearchSchema.safeParse({ preco_max: '1000' });
+
+  assert.equal(minimumOnly.success, true);
+  assert.equal(minimumOnly.data.preco_min, 0);
+  assert.equal(maximumOnly.success, true);
+  assert.equal(maximumOnly.data.preco_max, 1000);
+});
+
+test('service search rejects malformed, negative, excessive and reversed price ranges', () => {
+  for (const preco of ['-1', '1.999', '1,50', 'abc', '100000000']) {
+    assert.equal(serviceSearchSchema.safeParse({ preco_min: preco }).success, false, `preco_min=${preco}`);
+    assert.equal(serviceSearchSchema.safeParse({ preco_max: preco }).success, false, `preco_max=${preco}`);
+  }
+
+  assert.equal(
+    serviceSearchSchema.safeParse({ preco_min: '200', preco_max: '100' }).success,
+    false,
+  );
+});
