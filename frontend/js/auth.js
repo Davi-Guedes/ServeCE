@@ -21,15 +21,19 @@ document.addEventListener('DOMContentLoaded', () => {
     submit.disabled = true;
     const message = document.getElementById('authAlert');
     message.classList.add('hidden');
+    feedback('Aguarde a confirmação do servidor.', 'info', message);
     const body = { email: form.elements.email.value.trim(), senha: form.elements.senha.value };
     if (register) body.nome = form.elements.nome.value.trim();
     try {
+      if (new TextEncoder().encode(body.senha).length > 72) {
+        throw new Error('A senha deve ter no máximo 72 bytes em UTF-8.');
+      }
       const { user } = await api(register ? '/auth/register' : '/auth/login', { method: 'POST', body });
+      if (user?.id) queueSuccess(register ? 'register' : 'login');
       if (!user?.id) throw new Error('O servidor não confirmou a autenticação.');
       location.assign(provider?.checked ? 'painel.html#tab-meus-servicos' : 'servicos.html');
     } catch (error) {
-      message.textContent = error.message;
-      message.className = 'auth-alert error';
+      feedback(error.message, 'error', message);
       submit.disabled = false;
     }
   });

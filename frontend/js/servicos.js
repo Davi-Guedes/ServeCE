@@ -55,7 +55,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     field('.provider-profile-link span').textContent = service.cidade;
     field('.card-price strong').textContent = servicePrice(service.valor_min);
     node.querySelectorAll('a').forEach((link) => { link.href = 'perfil.html?id=' + service.perfil.id; });
-    field('button').addEventListener('click', () => openDetails(service));
+    field('button').addEventListener('click', () => {
+      openDetails(service);
+      modal.showModal();
+    });
     return node;
   }
 
@@ -171,7 +174,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   maximumPrice.addEventListener('change', applyFilters);
   sort.addEventListener('change', applyFilters);
   byId('closeModalBtn').onclick = () => modal.classList.add('hidden');
-  modal.onclick = (event) => { if (event.target === modal) modal.classList.add('hidden'); };
+  modal.onclick = (event) => { if (event.target === modal) modal.close(); };
 
   const initial = params.get('categoria');
   try {

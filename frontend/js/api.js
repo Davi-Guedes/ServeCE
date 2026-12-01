@@ -15,7 +15,8 @@ async function api(path, { method = 'GET', body, signal } = {}) {
   if (response.status === 204) return;
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) {
-    const error = new Error(data?.details?.[0]?.message || data?.error || 'Resposta inesperada do servidor. Tente novamente.');
+    const detail = response.status < 500 && (data?.details?.[0]?.message || data?.error);
+    const error = new Error(detail || 'O servidor não conseguiu concluir a operação. Tente novamente.');
     error.status = response.status;
     throw error;
   }
@@ -31,7 +32,53 @@ function contactLink(phone) {
   return digits ? 'https://wa.me/' + (digits.length <= 11 ? '55' : '') + digits : null;
 }
 
+async function logout(button) {
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    await api('/auth/logout', { method: 'POST' });
+    queueSuccess('logout');
+    location.assign(document.querySelector('.brand-logo').href);
+  } catch (error) {
+    feedback(error.message, 'error');
+    button.disabled = false;
+  }
+}
+
+function setupMenu() {
+  const toggle = document.getElementById('mobileMenuBtn');
+  if (!toggle) return;
+  const menu = document.getElementById(toggle.getAttribute('aria-controls'));
+  const nav = toggle.closest('nav');
+  const mobile = matchMedia('(max-width: 900px)');
+  function setOpen(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+    menu.classList.toggle('is-open', open);
+  }
+  toggle.onclick = () => setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+  menu.addEventListener('click', (event) => {
+    if (event.target.closest('a,button')) setOpen(false);
+  });
+  document.addEventListener('pointerdown', (event) => {
+    if (!nav.contains(event.target)) setOpen(false);
+  });
+  nav.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !nav.contains(event.relatedTarget)) setOpen(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  mobile.addEventListener('change', () => setOpen(false));
+}
+
 async function updateNavigation() {
+  setupMenu();
+  const panelLogout = document.getElementById('logoutBtn');
+  if (panelLogout) panelLogout.onclick = () => logout(panelLogout);
   const nav = document.getElementById('navActions');
   if (!nav) return;
   const login = nav.querySelector('a[href$="login.html"]');
@@ -42,7 +89,15 @@ async function updateNavigation() {
     link.className = 'btn-nav-register';
     link.href = login.getAttribute('href').replace('login.html', 'painel.html');
     link.textContent = 'Meu painel';
-    nav.replaceChildren(link);
+    const exitButton = document.createElement('button');
+    exitButton.type = 'button';
+    exitButton.className = 'btn-nav-login mobile-only';
+    exitButton.textContent = 'Sair';
+    exitButton.onclick = () => logout(exitButton);
+    nav.replaceChildren(link, exitButton);
+    for (const offer of document.querySelectorAll('a[href$="cadastro.html?tipo=prestador"]')) {
+      offer.href = link.href + '#tab-meus-servicos';
+    }
   } catch {
     // As páginas públicas também podem ser consultadas sem sessão.
   }

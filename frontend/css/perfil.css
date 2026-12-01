@@ -502,3 +502,12 @@
     width: 100%;
   }
 }
+
+.profile-details-column, .offered-item-info { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .profile-layout-grid { grid-template-columns: minmax(0, 1fr); }
+  .profile-main { padding-inline: 16px; }
+  .profile-content-card { padding: 20px; }
+  .offered-item, .reviews-header-row, .card-section-header { flex-wrap: wrap; }
+  .offered-item-info { min-width: 0; }
+}
