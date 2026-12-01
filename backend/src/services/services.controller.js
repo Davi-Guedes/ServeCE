@@ -1,8 +1,8 @@
 const servicesService = require('./services.service');
 
 async function listPublic(req, res) {
-  const services = await servicesService.listPublic(req.validatedQuery);
-  return res.status(200).json({ services });
+  const result = await servicesService.listPublic(req.validatedQuery);
+  return res.status(200).json(result);
 }
 
 async function listMine(req, res) {
