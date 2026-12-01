@@ -46,7 +46,7 @@
 
           <div class="auth-alert hidden" id="authAlert" role="alert"></div>
 
-          <form id="loginForm" class="auth-form" novalidate>
+          <form id="loginForm" class="auth-form">
             <div class="pill-input-group">
               <label for="loginEmail" class="sr-only">E-mail</label>
               <input
@@ -75,10 +75,6 @@
             </div>
 
             <div class="auth-options-row">
-              <label class="checkbox-label">
-                <input type="checkbox" id="rememberMe" checked />
-                <span>Manter conectado</span>
-              </label>
               <a href="#recuperar" class="forgot-link">Esqueceu a senha?</a>
             </div>
 
@@ -91,6 +87,7 @@
     </div>
   </main>
 
+  <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
 </body>
 </html>

@@ -46,7 +46,7 @@
 
           <div class="auth-alert hidden" id="authAlert" role="alert"></div>
 
-          <form id="registerForm" class="auth-form" novalidate>
+          <form id="registerForm" class="auth-form">
             <div class="pill-input-group">
               <label for="regNome" class="sr-only">Nome completo</label>
               <input
@@ -71,41 +71,14 @@
               />
             </div>
 
-            <div class="pill-input-row">
-              <div class="pill-input-group">
-                <label for="regTelefone" class="sr-only">Telefone / WhatsApp</label>
-                <input
-                  type="tel"
-                  id="regTelefone"
-                  name="telefone"
-                  placeholder="WhatsApp (88) 99999-9999"
-                  required
-                  autocomplete="tel"
-                />
-              </div>
-
-              <div class="pill-input-group">
-                <label for="regCidade" class="sr-only">Cidade</label>
-                <select id="regCidade" name="cidade" required>
-                  <option value="" disabled selected>Sua cidade</option>
-                  <option value="Sobral">Sobral</option>
-                  <option value="Tianguá">Tianguá</option>
-                  <option value="Fortaleza">Fortaleza</option>
-                  <option value="Juazeiro do Norte">Juazeiro do Norte</option>
-                  <option value="Caucaia">Caucaia</option>
-                  <option value="Outra">Outra cidade (CE)</option>
-                </select>
-              </div>
-            </div>
-
             <div class="pill-input-group">
               <label for="regSenha" class="sr-only">Senha</label>
               <input
                 type="password"
                 id="regSenha"
                 name="senha"
-                placeholder="Crie uma senha (mín. 6 caracteres)"
-                minlength="6"
+                placeholder="Crie uma senha (mín. 8 caracteres)"
+                minlength="8"
                 required
                 autocomplete="new-password"
               />
@@ -118,7 +91,7 @@
               <input type="checkbox" id="isPrestador" name="is_prestador" />
               <div class="provider-toggle-text">
                 <strong>Quero também prestar serviços</strong>
-                <span>Ativa seu painel profissional para divulgar serviços na plataforma.</span>
+                <span>Após criar a conta, você poderá configurar seu perfil profissional.</span>
               </div>
             </label>
 
@@ -136,6 +109,7 @@
     </div>
   </main>
 
+  <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
 </body>
 </html>

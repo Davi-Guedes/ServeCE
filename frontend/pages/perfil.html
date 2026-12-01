@@ -41,7 +41,8 @@
       <a href="servicos.html">&larr; Voltar para Explorar Serviços</a>
     </div>
 
-    <div class="profile-layout-grid">
+    <p id="profileMessage" role="status">Carregando perfil...</p>
+    <div class="profile-layout-grid hidden">
       <!-- COLUNA ESQUERDA: CRACHÁ OFICIAL DO PRESTADOR -->
       <aside class="badge-column">
         <div class="id-badge-card">
@@ -56,7 +57,7 @@
 
           <!-- Foto completa arredondada do profissional -->
           <div class="badge-photo-frame">
-            <img id="profilePhoto" src="../assets/Group 67.png" alt="Foto do profissional" />
+            <img id="profilePhoto" src="../assets/icon.png" alt="ServeCE" />
           </div>
 
           <!-- Especialidade na vertical (igual à referência) -->
@@ -66,26 +67,26 @@
           <div class="badge-footer-info">
             <div class="badge-brand-id-row">
               <img src="../assets/ServeCE colorido.png" alt="ServeCE" class="badge-mini-logo" />
-              <span class="badge-id-pill" id="profileIdTag">ID #0101</span>
+              <span class="badge-id-pill" id="profileIdTag"></span>
             </div>
 
-            <h1 class="badge-pro-name" id="profileName">Carlos Eduardo</h1>
-            <p class="badge-pro-city" id="profileCity">Sobral • Ceará</p>
+            <h1 class="badge-pro-name" id="profileName"></h1>
+            <p class="badge-pro-city" id="profileCity"></p>
 
             <div class="badge-stats-strip">
               <div>
-                <strong id="profileRating">★ 4.9</strong>
+                <strong id="profileRating"></strong>
                 <span>Avaliação</span>
               </div>
               <div class="stat-divider"></div>
               <div>
-                <strong id="profileJobsCount">48</strong>
+                <strong id="profileJobsCount"></strong>
                 <span>Serviços</span>
               </div>
               <div class="stat-divider"></div>
               <div>
-                <strong id="profileMemberSince">2025</strong>
-                <span>Membro</span>
+                <strong id="reviewCount"></strong>
+                <span>Avaliações</span>
               </div>
             </div>
           </div>
@@ -97,22 +98,16 @@
         <!-- Bloco Sobre o Profissional -->
         <div class="profile-content-card">
           <div class="card-section-header">
-            <span class="verified-chip">✔ Profissional Verificado</span>
+            <span class="verified-chip">Perfil profissional</span>
             <a id="whatsappContactBtn" href="#" target="_blank" rel="noopener" class="btn-contact-pro">
               Chamar no WhatsApp
             </a>
           </div>
 
           <h2>Sobre o profissional</h2>
-          <p class="profile-bio-text" id="profileBio">
-            Profissional com experiência em instalações residenciais e comerciais, atendimento pontual em toda a região de Sobral e garantia nos serviços prestados.
-          </p>
+          <p class="profile-bio-text" id="profileBio"></p>
 
-          <div class="profile-skills-tags" id="profileTags">
-            <span>Atendimento em Domicílio</span>
-            <span>Orçamento Rápido</span>
-            <span>Garantia de Serviço</span>
-          </div>
+          <div class="profile-skills-tags" id="profileTags"></div>
         </div>
 
         <!-- Bloco Serviços Oferecidos por este Prestador -->
@@ -125,7 +120,7 @@
         <div class="profile-content-card">
           <div class="reviews-header-row">
             <h2>Avaliações de clientes</h2>
-            <span class="reviews-summary-pill" id="reviewsSummary">4.9 de 5.0 (24 avaliações)</span>
+            <span class="reviews-summary-pill" id="reviewsSummary"></span>
           </div>
 
           <div class="reviews-list" id="reviewsList"></div>
@@ -133,26 +128,6 @@
       </section>
     </div>
   </main>
-
-  <!-- Modal de Contratação Rápida -->
-  <div class="modal-backdrop hidden" id="hireModal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <button class="modal-close" id="closeHireModal" aria-label="Fechar">&times;</button>
-      <span class="modal-category-tag" id="hireModalCat">Categoria</span>
-      <h2 id="hireModalTitle">Solicitar Serviço</h2>
-      <p class="modal-provider" id="hireModalPro">Profissional</p>
-
-      <form id="hireForm" class="request-form">
-        <label for="hireDate">Data desejada para o atendimento</label>
-        <input type="date" id="hireDate" required />
-
-        <label for="hireNotes">Descreva o que você precisa</label>
-        <textarea id="hireNotes" rows="3" placeholder="Ex: Endereço, horário preferido e detalhes do serviço..." required></textarea>
-
-        <button type="submit" class="btn-confirm-request">Enviar Solicitação</button>
-      </form>
-    </div>
-  </div>
 
   <!-- Rodapé Institucional -->
   <footer class="site-footer">
@@ -174,6 +149,7 @@
     </div>
   </footer>
 
+  <script src="../js/api.js"></script>
   <script src="../js/perfil.js"></script>
 </body>
 </html>

@@ -53,6 +53,7 @@ const updateServiceSchema = z
 
 const serviceSearchSchema = z
   .object({
+    ordem: z.enum(['recentes', 'menor-preco', 'maior-preco', 'avaliacao']).optional(),
     q: z.string().trim().min(1).max(120).optional(),
     categoria_id: positiveIdFromPath.optional(),
     cidade: z.string().trim().min(1).max(80).optional(),
