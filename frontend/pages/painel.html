@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meu Painel — ServeCE</title>
+  <link rel="icon" type="image/png" href="../assets/icon.png" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/painel.css" />
+</head>
+<body class="dashboard-body">
+  <!-- Navbar Flutuante em Pílula -->
+  <header class="navbar-wrapper">
+    <nav class="navbar">
+      <a href="../index.html" class="brand-logo" aria-label="ServeCE Início">
+        <img src="../assets/ServeCE colorido.png" alt="ServeCE" class="navbar-logo-img" />
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="../index.html">Início</a></li>
+        <li><a href="servicos.html">Explorar Serviços</a></li>
+        <li><a href="painel.html" class="active">Meu Painel</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="perfil.html?id=1" id="navPublicProfileLink" class="btn-nav-login">Ver Meu Crachá</a>
+        <button type="button" id="logoutBtn" class="btn-nav-register">Sair</button>
+      </div>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="dashboard-main">
+    <div class="dashboard-grid">
+      <!-- MENU LATERAL -->
+      <aside class="dashboard-sidebar">
+        <div class="sidebar-user-card">
+          <div class="sidebar-avatar" id="sidebarAvatar">MH</div>
+          <div class="sidebar-user-meta">
+            <strong id="sidebarUserName">Carregando...</strong>
+            <span id="sidebarUserEmail">usuario@email.com</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Navegação do painel">
+          <button type="button" class="sidebar-tab active" data-tab="tab-contratacoes">
+            Minhas Contratações
+          </button>
+          <button type="button" class="sidebar-tab" data-tab="tab-pedidos">
+            Pedidos Recebidos
+            <span class="tab-counter" id="pendingOrdersCount">2</span>
+          </button>
+          <button type="button" class="sidebar-tab" data-tab="tab-meus-servicos">
+            Meus Serviços &amp; Perfil
+          </button>
+          <button type="button" class="sidebar-tab" data-tab="tab-conta">
+            Minha Conta &amp; Telefones
+          </button>
+        </nav>
+      </aside>
+
+      <!-- ÁREA DE CONTEÚDO DAS ABAS -->
+      <section class="dashboard-content">
+        <!-- =========================================
+             ABA 1: MINHAS CONTRATAÇÕES (CLIENTE)
+             ========================================= -->
+        <div class="tab-panel active" id="tab-contratacoes">
+          <div class="panel-header-row">
+            <div>
+              <span class="panel-tag">Área do Cliente</span>
+              <h1>Minhas Contratações</h1>
+              <p>Acompanhe seus pedidos, confirme a conclusão do serviço e deixe sua avaliação.</p>
+            </div>
+            <a href="servicos.html" class="btn-panel-primary">+ Contratar Novo Serviço</a>
+          </div>
+
+          <div class="cards-stack" id="clientContractsList"></div>
+        </div>
+
+        <!-- =========================================
+             ABA 2: PEDIDOS RECEBIDOS (PRESTADOR)
+             ========================================= -->
+        <div class="tab-panel hidden" id="tab-pedidos">
+          <div class="panel-header-row">
+            <div>
+              <span class="panel-tag">Área do Profissional</span>
+              <h1>Pedidos Recebidos</h1>
+              <p>Clientes que demonstraram interesse nos seus anúncios. Atualize o atendimento e confirme quando concluir.</p>
+            </div>
+          </div>
+
+          <div class="cards-stack" id="providerOrdersList"></div>
+        </div>
+
+        <!-- =========================================
+             ABA 3: MEUS SERVIÇOS & PERFIL PROFISSIONAL
+             ========================================= -->
+        <div class="tab-panel hidden" id="tab-meus-servicos">
+          <div class="panel-header-row">
+            <div>
+              <span class="panel-tag">Vitrine Profissional</span>
+              <h1>Meus Serviços &amp; Perfil</h1>
+              <p>Configure seu perfil público (`perfis_profissionais`) e gerencie seus serviços ativos.</p>
+            </div>
+            <button type="button" id="openNewServiceModalBtn" class="btn-panel-primary">
+              + Novo Serviço
+            </button>
+          </div>
+
+          <!-- Formulário do Perfil Profissional (/profiles/me) -->
+          <div class="white-box-card">
+            <div class="box-title-row">
+              <h2>Perfil Profissional</h2>
+              <span class="status-pill status-ativo" id="profileStatusBadge">Ativo</span>
+            </div>
+
+            <form id="proProfileForm" class="panel-form-grid">
+              <div class="form-field">
+                <label for="nomePerfilInput">Nome Profissional / Comercial</label>
+                <input type="text" id="nomePerfilInput" placeholder="Ex: Carlos Eduardo Elétrica" required />
+              </div>
+
+              <div class="form-field">
+                <label for="statusPerfilSelect">Visibilidade do Perfil</label>
+                <select id="statusPerfilSelect">
+                  <option value="ativo">Ativo (Visível no catálogo)</option>
+                  <option value="inativo">Inativo (Oculto temporariamente)</option>
+                </select>
+              </div>
+
+              <div class="form-field full-span">
+                <label for="descricaoPerfilInput">Descrição / Apresentação</label>
+                <textarea id="descricaoPerfilInput" rows="3" placeholder="Conte sua experiência, especialidades e áreas atendidas..."></textarea>
+              </div>
+
+              <div class="form-actions-row full-span">
+                <button type="submit" class="btn-panel-indigo">Salvar Perfil Profissional</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Lista de Serviços Cadastrados pelo Prestador -->
+          <div class="section-sub-header">
+            <h2>Serviços Cadastrados</h2>
+          </div>
+          <div class="cards-stack" id="myServicesList"></div>
+        </div>
+
+        <!-- =========================================
+             ABA 4: MINHA CONTA & TELEFONES
+             ========================================= -->
+        <div class="tab-panel hidden" id="tab-conta">
+          <div class="panel-header-row">
+            <div>
+              <span class="panel-tag">Configurações</span>
+              <h1>Minha Conta &amp; Telefones</h1>
+              <p>Atualize seus dados cadastrais e gerencie seus números de contato com DDD.</p>
+            </div>
+          </div>
+
+          <div class="white-box-card">
+            <h2>Dados Pessoais</h2>
+            <form id="accountForm" class="panel-form-grid">
+              <div class="form-field">
+                <label for="accNomeInput">Nome Completo</label>
+                <input type="text" id="accNomeInput" required />
+              </div>
+
+              <div class="form-field">
+                <label for="accEmailInput">E-mail</label>
+                <input type="email" id="accEmailInput" required />
+              </div>
+
+              <div class="form-actions-row full-span">
+                <button type="submit" class="btn-panel-indigo">Atualizar Dados</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Tabela telefones (atributo multivalorado) -->
+          <div class="white-box-card">
+            <div class="box-title-row">
+              <h2>Meus Telefones / WhatsApp</h2>
+            </div>
+
+            <form id="addPhoneForm" class="inline-phone-form">
+              <input
+                type="tel"
+                id="newPhoneInput"
+                placeholder="Somente dígitos com DDD (ex: 88999991234)"
+                maxlength="15"
+                required
+              />
+              <label class="inline-check">
+                <input type="checkbox" id="newPhonePrincipal" />
+                <span>Definir como principal</span>
+              </label>
+              <button type="submit" class="btn-panel-primary">Adicionar Número</button>
+            </form>
+
+            <div class="phones-list" id="phonesList"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL 1: CADASTRAR NOVO SERVIÇO (tabela servicos) -->
+  <div class="modal-backdrop hidden" id="newServiceModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="closeNewServiceModal">&times;</button>
+      <span class="modal-category-tag">Novo Anúncio</span>
+      <h2>Cadastrar Serviço</h2>
+      <p class="modal-provider">Preencha os dados do serviço que você oferece.</p>
+
+      <form id="newServiceForm" class="request-form">
+        <label for="srvNome">Título do Serviço</label>
+        <input type="text" id="srvNome" placeholder="Ex: Instalação de Chuveiro e Tomadas" maxlength="120" required />
+
+        <div class="two-col-inputs">
+          <div>
+            <label for="srvCategoria">Categoria</label>
+            <select id="srvCategoria" required>
+              <option value="1">Manutenção &amp; Elétrica</option>
+              <option value="2">Hidráulica</option>
+              <option value="3">Construção &amp; Reformas</option>
+              <option value="4">Limpeza &amp; Diaristas</option>
+              <option value="5">Jardinagem</option>
+              <option value="6">Barbearia &amp; Beleza</option>
+              <option value="7">Fotografia &amp; Eventos</option>
+              <option value="8">Assistência Técnica</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="srvValorMin">Valor Mínimo (R$) — opcional</label>
+            <input type="number" id="srvValorMin" step="0.01" min="0" placeholder="Vazio = A combinar" />
+          </div>
+        </div>
+
+        <div class="two-col-inputs">
+          <div>
+            <label for="srvCidade">Cidade</label>
+            <input type="text" id="srvCidade" value="Sobral" required />
+          </div>
+          <div>
+            <label for="srvBairro">Bairro</label>
+            <input type="text" id="srvBairro" placeholder="Ex: Centro, Junco, Derby..." />
+          </div>
+        </div>
+
+        <label for="srvTelefone">Telefone para este serviço</label>
+        <select id="srvTelefone">
+          <option value="">Usar telefone principal da conta</option>
+        </select>
+
+        <label for="srvDescricao">Descrição detalhada</label>
+        <textarea id="srvDescricao" rows="3" placeholder="Explique o que está incluso no serviço..." required></textarea>
+
+        <button type="submit" class="btn-confirm-request">Publicar Serviço</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: AVALIAR SERVIÇO CONCLUÍDO (tabela avaliacoes) -->
+  <div class="modal-backdrop hidden" id="reviewModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="closeReviewModal">&times;</button>
+      <span class="modal-category-tag">Avaliação Verificada</span>
+      <h2>Avaliar Atendimento</h2>
+      <p class="modal-provider" id="reviewModalSubtitle">Serviço concluído</p>
+
+      <form id="reviewForm" class="request-form">
+        <label for="reviewNota">Nota (1 a 5 estrelas)</label>
+        <select id="reviewNota" required>
+          <option value="5">★★★★★ (5 - Excelente)</option>
+          <option value="4">★★★★☆ (4 - Muito bom)</option>
+          <option value="3">★★★☆☆ (3 - Regular)</option>
+          <option value="2">★★☆☆☆ (2 - Ruim)</option>
+          <option value="1">★☆☆☆☆ (1 - Péssimo)</option>
+        </select>
+
+        <label for="reviewComentario">Seu comentário</label>
+        <textarea id="reviewComentario" rows="3" placeholder="Conte como foi sua experiência com o profissional..." required></textarea>
+
+        <button type="submit" class="btn-confirm-request">Enviar Avaliação</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Rodapé Institucional -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-brand-info">
+        <img src="../assets/icon.png" alt="Ícone ServeCE" class="footer-icon" />
+        <div class="footer-legal-text">
+          <p>© Copyright 2026 - ServeCE - Todos os direitos reservados ServeCE Plataforma de Serviços Ltda.</p>
+          <p>Sobral &amp; Serra da Ibiapaba - Ceará, Brasil • Conectando clientes e profissionais</p>
+        </div>
+      </div>
+
+      <nav class="footer-links" aria-label="Links institucionais">
+        <a href="#termos">Termos e condições de uso</a>
+        <a href="#conduta">Código de conduta</a>
+        <a href="#privacidade">Privacidade</a>
+        <a href="#seguranca">Dicas de segurança</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="../js/painel.js"></script>
+</body>
+</html>
