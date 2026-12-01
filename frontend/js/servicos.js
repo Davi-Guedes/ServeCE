@@ -121,6 +121,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const minPrice = minimumPrice.value === '' ? null : Number(minimumPrice.value);
     const maxPrice = maximumPrice.value === '' ? null : Number(maximumPrice.value);
     if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) {
+      pending?.abort();
+      pending = null;
       grid.replaceChildren();
       empty.classList.add('hidden');
       pagination.classList.add('hidden');
@@ -164,7 +166,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   byId('clearFiltersBtn').onclick = byId('resetEmptyBtn').onclick = clear;
   search.addEventListener('input', applyFilters);
   city.addEventListener('change', applyFilters);
-  neighborhood.addEventListener('input', applyFilters);
+  neighborhood.addEventListener('change', applyFilters);
   minimumPrice.addEventListener('change', applyFilters);
   maximumPrice.addEventListener('change', applyFilters);
   sort.addEventListener('change', applyFilters);
