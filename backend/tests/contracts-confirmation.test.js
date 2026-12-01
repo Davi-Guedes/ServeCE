@@ -143,3 +143,23 @@ test('a terminal nao_atendido contract cannot be changed back to attended', asyn
   assert.equal(state.calls.some((call) => call.sql?.startsWith('UPDATE contratacoes')), false);
   assert.equal(state.rolledBack, true);
 });
+
+test('a completed attended contract cannot be changed to nao_atendido', async (t) => {
+  const state = setupConfirmation(t, {
+    rows: [activeContract({
+      status: 'atendido',
+      cliente_confirmou_em: new Date(),
+      prestador_confirmou_em: new Date(),
+    })],
+    updatedRows: {},
+    userId: 3,
+    wasAttended: false,
+  });
+
+  await assert.rejects(
+    state.confirm(),
+    (error) => error instanceof AppError && error.status === 409,
+  );
+  assert.equal(state.calls.some((call) => call.sql?.startsWith('UPDATE contratacoes')), false);
+  assert.equal(state.rolledBack, true);
+});
