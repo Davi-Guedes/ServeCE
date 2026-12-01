@@ -108,3 +108,14 @@ test('service search rejects invalid or excessive pagination values', () => {
     assert.equal(serviceSearchSchema.safeParse({ limit }).success, false, `limit=${limit}`);
   }
 });
+
+
+test('service search trims the text query and rejects empty or oversized terms', () => {
+  const valid = serviceSearchSchema.safeParse({ q: '  instalação de tomadas  ' });
+
+  assert.equal(valid.success, true);
+  assert.equal(valid.data.q, 'instalação de tomadas');
+
+  assert.equal(serviceSearchSchema.safeParse({ q: '   ' }).success, false);
+  assert.equal(serviceSearchSchema.safeParse({ q: 'a'.repeat(121) }).success, false);
+});
