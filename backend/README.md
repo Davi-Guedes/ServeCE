@@ -135,7 +135,7 @@ Rotas disponíveis:
 | Método | Rota | Acesso | Descrição |
 | --- | --- | --- | --- |
 | `GET` | `/api/categories` | Público | Lista categorias ativas para os formulários |
-| `GET` | `/api/services` | Público | Busca serviços ativos por texto, categoria, cidade ou bairro |
+| `GET` | `/api/services` | Público | Busca serviços ativos por texto, categoria, cidade, bairro e faixa de preço, com paginação |
 | `GET` | `/api/services/me` | Autenticado | Lista serviços próprios, exceto os removidos |
 | `POST` | `/api/services` | Autenticado | Cadastra serviço associado a uma categoria ativa |
 | `PATCH` | `/api/services/:serviceId` | Autenticado | Edita dados, categoria ou estado (`ativo`/`pausado`) |
@@ -143,14 +143,34 @@ Rotas disponíveis:
 
 O cadastro exige `nome` e `categoria_id`; `descricao`, `valor_min`, `bairro`, `cidade` e `telefone_id` são opcionais. O valor pode ser `null` para indicar preço a combinar. A cidade assume `Sobral` quando omitida. O telefone selecionado precisa pertencer à conta autenticada.
 
-Um serviço só pode ser cadastrado por uma conta com perfil profissional ativo. Cada proprietário só pode editar, pausar, reativar ou remover seus próprios anúncios. A remoção é lógica (`status = removido`) para preservar contratações e avaliações existentes. A busca pública retorna somente serviços, categorias, perfis e contas ativos, com limite de 50 resultados por requisição.
+Um serviço só pode ser cadastrado por uma conta com perfil profissional ativo. Cada proprietário só pode editar, pausar, reativar ou remover seus próprios anúncios. A remoção é lógica (`status = removido`) para preservar contratações e avaliações existentes. A busca pública retorna somente serviços, categorias, perfis e contas ativos e utiliza paginação no servidor. Os parâmetros `page` e `limit` são opcionais: a página padrão é `1`, o tamanho padrão é `12` e o tamanho máximo permitido é `50`. Valores inválidos ou fora desses limites são rejeitados. A resposta informa a página atual, o tamanho da página, a quantidade total de resultados e a quantidade total de páginas. Se for solicitada uma página maior que a última, a API retorna a última página disponível; quando não há resultados, `total_pages` é `0`.
 
-O catálogo aceita o parâmetro opcional `ordem` com os valores `recentes`, `menor-preco`, `maior-preco` e `avaliacao`. A ordenação é aplicada antes do limite de 50 resultados. A resposta inclui `media_avaliacao` do perfil, que vale `null` enquanto não houver avaliações.
+A busca textual utiliza o parâmetro opcional `q`, com até 120 caracteres. O termo é pesquisado por correspondência parcial nos campos nome e descrição do serviço, nome do perfil profissional e nome da categoria. A busca é feita no MySQL e combina com os demais filtros; caracteres curinga `%` e `_` digitados pelo usuário são tratados como texto literal.
 
-Exemplo de busca:
+Os filtros de localização aceitam `cidade` e `bairro`. Os filtros de preço são `preco_min` e `preco_max`, ambos opcionais e aceitando valores não negativos com até duas casas decimais (até `99999999.99`). É permitido informar apenas um dos limites. Quando os dois são informados, o preço mínimo não pode ser maior que o máximo. Serviços sem preço definido não entram no resultado quando uma faixa de preço é aplicada. Todos os filtros são combinados na mesma consulta e também são considerados na contagem usada pela paginação.
+
+O catálogo aceita o parâmetro opcional `ordem` com os valores `recentes`, `menor-preco`, `maior-preco` e `avaliacao`. A ordenação é aplicada antes do limite e do deslocamento da página. A resposta inclui `media_avaliacao` do perfil, que vale `null` enquanto não houver avaliações.
+
+Exemplos de busca:
 
 ```http
-GET /api/services?q=instalação&categoria_id=1&cidade=Sobral
+GET /api/services?q=instalação&categoria_id=1&cidade=Sobral&page=1&limit=12
+GET /api/services?q=instalação&categoria_id=1&cidade=Sobral&ordem=menor-preco&page=2&limit=12
+GET /api/services?cidade=Sobral&bairro=Centro&preco_min=50&preco_max=250&page=1&limit=12
+```
+
+A resposta também inclui os metadados de paginação:
+
+```json
+{
+  "services": [],
+  "pagination": {
+    "page": 1,
+    "limit": 12,
+    "total": 0,
+    "total_pages": 0
+  }
+}
 ```
 
 Exemplo de cadastro:

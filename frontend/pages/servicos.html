@@ -73,6 +73,43 @@
 
         <button type="button" id="clearFiltersBtn" class="btn-clear-filters">Limpar</button>
       </div>
+
+      <div class="catalog-extra-filters" aria-label="Filtros adicionais">
+        <div class="catalog-filter-field">
+          <label for="neighborhoodFilter">Bairro</label>
+          <input
+            type="text"
+            id="neighborhoodFilter"
+            maxlength="80"
+            placeholder="Todos os bairros"
+            autocomplete="address-level3"
+          />
+        </div>
+        <div class="catalog-filter-field">
+          <label for="minimumPriceFilter">Preço mínimo (R$)</label>
+          <input
+            type="number"
+            id="minimumPriceFilter"
+            min="0"
+            max="99999999.99"
+            step="0.01"
+            inputmode="decimal"
+            placeholder="Sem mínimo"
+          />
+        </div>
+        <div class="catalog-filter-field">
+          <label for="maximumPriceFilter">Preço máximo (R$)</label>
+          <input
+            type="number"
+            id="maximumPriceFilter"
+            min="0"
+            max="99999999.99"
+            step="0.01"
+            inputmode="decimal"
+            placeholder="Sem máximo"
+          />
+        </div>
+      </div>
     </div>
   </section>
 
@@ -125,6 +162,12 @@
       <p>Tente buscar por outro termo ou limpar os filtros selecionados.</p>
       <button type="button" id="resetEmptyBtn" class="btn-hero-primary">Ver todos os serviços</button>
     </div>
+
+    <nav class="services-pagination hidden" id="servicesPagination" aria-label="Paginação do catálogo">
+      <button type="button" id="previousPageBtn" class="pagination-button" disabled>Anterior</button>
+      <span id="paginationInfo" class="pagination-info" aria-live="polite"></span>
+      <button type="button" id="nextPageBtn" class="pagination-button" disabled>Próxima</button>
+    </nav>
   </main>
 
   <!-- Modal Rápido de Detalhes / Solicitação -->
