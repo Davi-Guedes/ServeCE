@@ -8,8 +8,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   const sort = byId('sortSelect');
   const pills = byId('categoryPills');
   const modal = byId('serviceModal');
+  const pagination = byId('servicesPagination');
+  const previousPageButton = byId('previousPageBtn');
+  const nextPageButton = byId('nextPageBtn');
+  const paginationInfo = byId('paginationInfo');
   const params = new URLSearchParams(location.search);
   search.value = params.get('busca') || '';
+
+  const initialPage = Number(params.get('page'));
+  let currentPage = Number.isSafeInteger(initialPage) && initialPage > 0 ? initialPage : 1;
+  const pageSize = 12;
   let category = '';
   let pending;
 
@@ -48,25 +56,50 @@ document.addEventListener('DOMContentLoaded', async () => {
     return node;
   }
 
+  function renderPagination(data) {
+    currentPage = data.page;
+    const hasMultiplePages = data.total_pages > 1;
+    pagination.classList.toggle('hidden', !hasMultiplePages);
+    if (!hasMultiplePages) return;
+
+    paginationInfo.textContent = 'Página ' + data.page + ' de ' + data.total_pages;
+    previousPageButton.disabled = data.page <= 1;
+    nextPageButton.disabled = data.page >= data.total_pages;
+  }
+
   async function loadServices() {
     pending?.abort();
     const request = new AbortController();
     pending = request;
-    const query = new URLSearchParams({ ordem: sort.value });
+    const query = new URLSearchParams({
+      ordem: sort.value,
+      page: String(currentPage),
+      limit: String(pageSize),
+    });
     if (search.value.trim()) query.set('q', search.value.trim());
     if (city.value) query.set('cidade', city.value);
     if (category) query.set('categoria_id', category);
+
     grid.replaceChildren();
     empty.classList.add('hidden');
+    pagination.classList.add('hidden');
     count.textContent = 'Carregando serviços...';
+
     try {
-      const { services } = await api('/services?' + query, { signal: request.signal });
+      const { services, pagination: pageData } = await api('/services?' + query, { signal: request.signal });
       if (request.signal.aborted) return;
+
       grid.replaceChildren(...services.map(card));
-      count.textContent = services.length === 1 ? '1 serviço encontrado' : services.length + ' serviços encontrados';
-      empty.classList.toggle('hidden', services.length > 0);
+      count.textContent = pageData.total === 1
+        ? '1 serviço encontrado'
+        : pageData.total + ' serviços encontrados';
+      empty.classList.toggle('hidden', pageData.total > 0);
+      renderPagination(pageData);
     } catch (error) {
-      if (!request.signal.aborted) count.textContent = error.message;
+      if (!request.signal.aborted) {
+        count.textContent = error.message;
+        pagination.classList.add('hidden');
+      }
     }
   }
 
@@ -76,20 +109,44 @@ document.addEventListener('DOMContentLoaded', async () => {
     category = pill.dataset.id || '';
   }
 
+  function applyFilters() {
+    currentPage = 1;
+    loadServices();
+  }
+
   pills.addEventListener('click', (event) => {
     const pill = event.target.closest('button');
-    if (pill) { selectCategory(pill); loadServices(); }
+    if (pill) {
+      selectCategory(pill);
+      applyFilters();
+    }
   });
+
   function clear() {
     search.value = city.value = '';
     sort.value = 'recentes';
     selectCategory(pills.firstElementChild);
-    loadServices();
+    applyFilters();
   }
+
+  previousPageButton.addEventListener('click', () => {
+    if (currentPage > 1) {
+      currentPage -= 1;
+      loadServices();
+      grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+
+  nextPageButton.addEventListener('click', () => {
+    currentPage += 1;
+    loadServices();
+    grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
   byId('clearFiltersBtn').onclick = byId('resetEmptyBtn').onclick = clear;
-  search.addEventListener('input', loadServices);
-  city.addEventListener('change', loadServices);
-  sort.addEventListener('change', loadServices);
+  search.addEventListener('input', applyFilters);
+  city.addEventListener('change', applyFilters);
+  sort.addEventListener('change', applyFilters);
   byId('closeModalBtn').onclick = () => modal.classList.add('hidden');
   modal.onclick = (event) => { if (event.target === modal) modal.classList.add('hidden'); };
 
@@ -109,6 +166,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     message.textContent = 'Categorias indisponíveis. ' + error.message;
     pills.append(message);
   }
+
   if (initial && !category && !search.value) search.value = initial;
   loadServices();
 });
