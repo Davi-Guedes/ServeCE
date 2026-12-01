@@ -119,6 +119,16 @@ async function listPublic(filters) {
     values.push(filters.bairro);
   }
 
+  if (filters.preco_min !== undefined) {
+    conditions.push('s.valor_min >= ?');
+    values.push(filters.preco_min);
+  }
+
+  if (filters.preco_max !== undefined) {
+    conditions.push('s.valor_min <= ?');
+    values.push(filters.preco_max);
+  }
+
   if (filters.q !== undefined) {
     const searchTerm = '%' + filters.q.replace(/[\\%_]/g, (character) => '\\' + character) + '%';
     conditions.push(
