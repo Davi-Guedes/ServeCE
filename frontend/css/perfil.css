@@ -1,0 +1,504 @@
+/* =========================================
+   PÁGINA DE PERFIL PÚBLICO (COM CARD-CRACHÁ LIMPO)
+   ========================================= */
+.profile-body {
+  background-color: #F4F5F7;
+  color: #14141F;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.profile-main {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 124px 24px 84px;
+}
+
+.profile-breadcrumb {
+  margin-bottom: 24px;
+}
+
+.profile-breadcrumb a {
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #11007A;
+}
+
+.profile-layout-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+/* =========================================
+   CRACHÁ OFICIAL DO PROFISSIONAL (SEM BORDAS)
+   ========================================= */
+.badge-column {
+  position: sticky;
+  top: 108px;
+}
+
+.id-badge-card {
+  position: relative;
+  background-color: #FFFFFF;
+  border: none;
+  border-radius: 32px;
+  padding: 22px 24px 28px;
+  box-shadow: 0 18px 44px rgba(17, 0, 122, 0.1);
+  overflow: hidden;
+}
+
+.badge-lanyard-slot {
+  width: 64px;
+  height: 16px;
+  background-color: #F4F5F7;
+  border: none;
+  border-radius: 999px;
+  margin: 0 auto 18px;
+}
+
+.badge-geo-top {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: flex;
+  gap: 4px;
+}
+
+.geo-sq {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.sq-mint {
+  background-color: #0BFFB2;
+}
+
+.sq-indigo {
+  background-color: #11007A;
+}
+
+.badge-photo-frame {
+  position: relative;
+  width: calc(100% - 26px);
+  height: 310px;
+  border-radius: 22px;
+  overflow: hidden;
+  background-color: #BAFFE9;
+  border: none;
+}
+
+.badge-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.badge-vertical-role {
+  position: absolute;
+  right: 12px;
+  top: 155px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #11007A;
+}
+
+.badge-footer-info {
+  margin-top: 20px;
+}
+
+.badge-brand-id-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.badge-mini-logo {
+  height: 22px;
+  width: auto;
+  object-fit: contain;
+}
+
+.badge-id-pill {
+  background-color: #11007A;
+  color: #0BFFB2;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 8px;
+  letter-spacing: 0.04em;
+}
+
+.badge-pro-name {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #11007A;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin-bottom: 4px;
+}
+
+.badge-pro-city {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #64748B;
+  margin-bottom: 18px;
+}
+
+.badge-stats-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #BAFFE9;
+  border: none;
+  border-radius: 18px;
+  padding: 14px 18px;
+  text-align: center;
+}
+
+.badge-stats-strip strong {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #11007A;
+}
+
+.badge-stats-strip span {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #11007A;
+}
+
+.stat-divider {
+  width: 1px;
+  height: 26px;
+  background-color: rgba(17, 0, 122, 0.16);
+}
+
+/* =========================================
+   COLUNA DIREITA: DETALHES E SERVIÇOS
+   ========================================= */
+.profile-details-column {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.profile-content-card {
+  background-color: #FFFFFF;
+  border-radius: 28px;
+  padding: 28px 30px;
+  border: none;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.card-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.verified-chip {
+  background-color: #BAFFE9;
+  color: #11007A;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.btn-contact-pro {
+  text-decoration: none;
+  background-color: #0BFFB2;
+  color: #11007A;
+  font-size: 0.88rem;
+  font-weight: 800;
+  padding: 10px 20px;
+  border-radius: 999px;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-contact-pro:hover {
+  background-color: #00E09A;
+  transform: translateY(-2px);
+}
+
+.profile-content-card h2 {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: #11007A;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+}
+
+.profile-bio-text {
+  font-size: 0.96rem;
+  color: #334155;
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+.profile-skills-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.profile-skills-tags span {
+  background-color: #F3F5F8;
+  color: #11007A;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+
+.offered-services-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.offered-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  background-color: #F3F5F8;
+  border: none;
+  flex-wrap: wrap;
+}
+
+.offered-item-info {
+  flex: 1;
+  min-width: 220px;
+}
+
+.offered-cat {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #11007A;
+  background-color: #BAFFE9;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.offered-item-info h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #11007A;
+  margin-bottom: 4px;
+}
+
+.offered-item-info p {
+  font-size: 0.86rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.offered-item-action {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.offered-price {
+  text-align: right;
+}
+
+.offered-price span {
+  display: block;
+  font-size: 0.72rem;
+  color: #64748B;
+}
+
+.offered-price strong {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: #11007A;
+}
+
+.btn-hire-offered {
+  background-color: #11007A;
+  color: #FFFFFF;
+  border: none;
+  font-size: 0.86rem;
+  font-weight: 700;
+  padding: 11px 22px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.reviews-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.reviews-summary-pill {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #11007A;
+  background-color: #F3F5F8;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.review-item {
+  padding: 18px 20px;
+  border-radius: 20px;
+  background-color: #F3F5F8;
+  border: none;
+}
+
+.review-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.review-top strong {
+  font-size: 0.92rem;
+  color: #14141F;
+}
+
+.review-stars {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #11007A;
+}
+
+.review-item p {
+  font-size: 0.88rem;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(11, 0, 84, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 200;
+}
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  background-color: #FFFFFF;
+  border-radius: 30px;
+  padding: 32px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.modal-close {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  background: #F3F5F8;
+  border: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  color: #11007A;
+  cursor: pointer;
+}
+
+.modal-category-tag {
+  display: inline-block;
+  background-color: #BAFFE9;
+  color: #11007A;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.modal-provider {
+  font-size: 0.9rem;
+  color: #64748B;
+  margin-bottom: 18px;
+}
+
+.request-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.request-form label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #11007A;
+}
+
+.request-form input,
+.request-form textarea {
+  width: 100%;
+  border: none;
+  background-color: #F3F5F8;
+  border-radius: 16px;
+  padding: 12px 16px;
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.btn-confirm-request {
+  margin-top: 8px;
+  background-color: #0BFFB2;
+  color: #11007A;
+  border: none;
+  font-size: 1rem;
+  font-weight: 800;
+  padding: 15px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .profile-layout-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .badge-column {
+    position: static;
+    max-width: 400px;
+    margin: 0 auto;
+    width: 100%;
+  }
+}

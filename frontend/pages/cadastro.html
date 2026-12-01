@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Criar Conta — ServeCE</title>
+  <link rel="icon" type="image/png" href="../assets/icon.png" />
+  <link rel="stylesheet" href="../css/auth.css" />
+</head>
+<body>
+  <main class="auth-page-wrapper">
+    <div class="auth-card">
+      <!-- LADO ESQUERDO: Arte fundologin.png + Balões limpos sem borda -->
+      <div class="auth-visual-panel">
+        <div class="visual-speech-top">
+          OS MELHORES PROFISSIONAIS DO CEARÁ EM UM SÓ LUGAR
+        </div>
+
+        <div class="visual-chat-bottom">
+          <div class="chat-bubble-indigo align-right">
+            Cadastro rápido e gratuito!
+          </div>
+          <div class="chat-bubble-indigo align-left">
+            Contrate ou divulgue seus serviços ainda hoje
+          </div>
+        </div>
+      </div>
+
+      <!-- LADO DIREITO: Formulário de Cadastro -->
+      <div class="auth-form-panel">
+        <div class="auth-top-bar">
+          <a href="../index.html" class="auth-back-link">&larr; Voltar ao início</a>
+          <p class="auth-switch-text">
+            Já possui uma conta? <a href="login.html">Entrar</a>
+          </p>
+        </div>
+
+        <div class="auth-form-container">
+          <div class="auth-header-row">
+            <div>
+              <h1 class="auth-title">Criar conta</h1>
+              <p class="auth-subtitle">Preencha seus dados para começar no ServeCE.</p>
+            </div>
+            <img src="../assets/icon.png" alt="ServeCE" class="auth-corner-icon" />
+          </div>
+
+          <div class="auth-alert hidden" id="authAlert" role="alert"></div>
+
+          <form id="registerForm" class="auth-form" novalidate>
+            <div class="pill-input-group">
+              <label for="regNome" class="sr-only">Nome completo</label>
+              <input
+                type="text"
+                id="regNome"
+                name="nome"
+                placeholder="Nome completo"
+                required
+                autocomplete="name"
+              />
+            </div>
+
+            <div class="pill-input-group">
+              <label for="regEmail" class="sr-only">E-mail</label>
+              <input
+                type="email"
+                id="regEmail"
+                name="email"
+                placeholder="E-mail"
+                required
+                autocomplete="email"
+              />
+            </div>
+
+            <div class="pill-input-row">
+              <div class="pill-input-group">
+                <label for="regTelefone" class="sr-only">Telefone / WhatsApp</label>
+                <input
+                  type="tel"
+                  id="regTelefone"
+                  name="telefone"
+                  placeholder="WhatsApp (88) 99999-9999"
+                  required
+                  autocomplete="tel"
+                />
+              </div>
+
+              <div class="pill-input-group">
+                <label for="regCidade" class="sr-only">Cidade</label>
+                <select id="regCidade" name="cidade" required>
+                  <option value="" disabled selected>Sua cidade</option>
+                  <option value="Sobral">Sobral</option>
+                  <option value="Tianguá">Tianguá</option>
+                  <option value="Fortaleza">Fortaleza</option>
+                  <option value="Juazeiro do Norte">Juazeiro do Norte</option>
+                  <option value="Caucaia">Caucaia</option>
+                  <option value="Outra">Outra cidade (CE)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="pill-input-group">
+              <label for="regSenha" class="sr-only">Senha</label>
+              <input
+                type="password"
+                id="regSenha"
+                name="senha"
+                placeholder="Crie uma senha (mín. 6 caracteres)"
+                minlength="6"
+                required
+                autocomplete="new-password"
+              />
+              <button type="button" class="toggle-password-btn" data-target="regSenha" aria-label="Mostrar senha">
+                Mostrar
+              </button>
+            </div>
+
+            <label class="provider-toggle-box">
+              <input type="checkbox" id="isPrestador" name="is_prestador" />
+              <div class="provider-toggle-text">
+                <strong>Quero também prestar serviços</strong>
+                <span>Ativa seu painel profissional para divulgar serviços na plataforma.</span>
+              </div>
+            </label>
+
+            <label class="checkbox-label terms-check">
+              <input type="checkbox" id="acceptTerms" required checked />
+              <span>Concordo com os <a href="#termos">Termos de Uso</a> e a <a href="#privacidade">Política de Privacidade</a>.</span>
+            </label>
+
+            <button type="submit" class="btn-auth-submit" id="registerSubmitBtn">
+              Criar conta
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../js/auth.js"></script>
+</body>
+</html>

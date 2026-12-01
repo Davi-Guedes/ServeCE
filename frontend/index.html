@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ServeCE</title>
+  <link rel="icon" type="image/png" href="assets/icon.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- SEÇÃO 1: HERO -->
+  <section class="hero">
+    <div class="hero-watermark" aria-hidden="true">
+      <img src="assets/mão fundo.png" alt="" />
+    </div>
+
+    <div class="floating-layer" id="floatingLayer" aria-hidden="true">
+      <div class="floating-item item-engrenagem" data-speed="28" data-tilt="16">
+        <img src="assets/engrenagem icon.png" alt="" />
+      </div>
+      <div class="floating-item item-barbeiro" data-speed="-22" data-tilt="14">
+        <img src="assets/barbeiro.png" alt="" />
+      </div>
+      <div class="floating-item item-chave" data-speed="34" data-tilt="18">
+        <img src="assets/chave-de-boca-icon.png" alt="" />
+      </div>
+      <div class="floating-item item-jardineiro" data-speed="-26" data-tilt="15">
+        <img src="assets/jardineiro.png" alt="" />
+      </div>
+      <div class="floating-item item-vassoura" data-speed="-30" data-tilt="16">
+        <img src="assets/vassoura.png" alt="" />
+      </div>
+      <div class="floating-item item-fotografo" data-speed="24" data-tilt="14">
+        <img src="assets/fotografo.png" alt="" />
+      </div>
+      <div class="floating-item item-encanador" data-speed="32" data-tilt="17">
+        <img src="assets/encanadoor.png" alt="" />
+      </div>
+      <div class="floating-item item-pedreiro" data-speed="-24" data-tilt="15">
+        <img src="assets/pedreiro.png" alt="" />
+      </div>
+    </div>
+
+    <!-- Navbar Flutuante em Pílula Branca -->
+    <header class="navbar-wrapper">
+      <nav class="navbar">
+        <a href="index.html" class="brand-logo" aria-label="ServeCE Início">
+          <img src="assets/ServeCE colorido.png" alt="ServeCE" class="navbar-logo-img" />
+        </a>
+
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html" class="active">Início</a></li>
+          <li><a href="pages/servicos.html">Explorar Serviços</a></li>
+          <li><a href="#categorias">Categorias</a></li>
+          <li><a href="#como-funciona">Como Funciona</a></li>
+        </ul>
+
+        <div class="nav-actions" id="navActions">
+          <a href="pages/login.html" class="btn-nav-login">Entrar</a>
+          <a href="pages/cadastro.html" class="btn-nav-register">Criar Conta</a>
+        </div>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Conteúdo Principal da Hero -->
+    <main class="hero-content">
+      <div class="hero-brand">
+        <img src="assets/ServeCE monocromático.png" alt="ServeCE" class="hero-logo-img" />
+      </div>
+
+      <p class="hero-subtitle">Os profissionais que você precisa</p>
+      <h1 class="hero-headline">EM UM SÓ LUGAR</h1>
+
+      <div class="hero-cta-group">
+        <a href="pages/servicos.html" class="btn-hero-primary">Explorar Serviços</a>
+        <a href="pages/cadastro.html?tipo=prestador" class="btn-hero-secondary">Quero Prestar Serviços</a>
+      </div>
+    </main>
+  </section>
+
+  <!-- SEÇÃO 2: CARROSSEL INFINITO DE PROFISSIONAIS -->
+  <section class="professionals-showcase" id="profissionais">
+    <div class="marquee-track">
+      <div class="pro-slide"><img src="assets/Group 67.png" alt="Profissional de manutenção" /></div>
+      <div class="pro-slide"><img src="assets/Group 68.png" alt="Profissional de beleza e cabeleireira" /></div>
+      <div class="pro-slide"><img src="assets/Group 69.png" alt="Profissional de construção e pedreiro" /></div>
+      <div class="pro-slide"><img src="assets/Group 70.png" alt="Fotógrafo profissional" /></div>
+      <div class="pro-slide"><img src="assets/Group 71.png" alt="Profissional de limpeza" /></div>
+      <div class="pro-slide"><img src="assets/Group 72.png" alt="Mecânico e técnico" /></div>
+      <div class="pro-slide"><img src="assets/Group 73.png" alt="Designer e especialista" /></div>
+
+      <div class="pro-slide" aria-hidden="true"><img src="assets/Group 67.png" alt="" /></div>
+      <div class="pro-slide" aria-hidden="true"><img src="assets/Group 68.png" alt="" /></div>
+      <div class="pro-slide" aria-hidden="true"><img src="assets/Group 69.png" alt="" /></div>
+      <div class="pro-slide" aria-hidden="true"><img src="assets/Group 70.png" alt="" /></div>
+      <div class="pro-slide" aria-hidden="true"><img src="assets/Group 71.png" alt="" /></div>
+      <div class="pro-slide" aria-hidden="true"><img src="assets/Group 72.png" alt="" /></div>
+      <div class="pro-slide" aria-hidden="true"><img src="assets/Group 73.png" alt="" /></div>
+    </div>
+
+    <div class="showcase-overlay">
+      <div class="showcase-content">
+        <h2 class="reveal-words" data-animate-words>
+          Os melhores profissionais disponíveis na sua região
+        </h2>
+        <a href="pages/servicos.html" class="btn-showcase-cta">Quero contratar alguém</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 3: CATEGORIAS POPULARES COM BUSCA RÁPIDA -->
+  <section class="categories-section" id="categorias">
+    <div class="section-container">
+      <div class="section-header">
+        <span class="section-tag">Especialidades</span>
+        <h2 class="section-title reveal-words" data-animate-words>Categorias Populares</h2>
+        <p class="section-desc">
+          Busque diretamente pelo serviço que você precisa ou navegue pelas áreas mais procuradas no Ceará.
+        </p>
+
+        <form class="quick-search-form" id="quickSearchForm" action="pages/servicos.html" method="GET">
+          <div class="quick-search-input-wrap">
+            <svg class="quick-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              name="busca"
+              id="quickSearchInput"
+              placeholder="O que você precisa resolver hoje? Ex: Eletricista, faxina, corte..."
+              autocomplete="off"
+            />
+          </div>
+          <button type="submit" class="btn-quick-search">Buscar Serviço</button>
+        </form>
+      </div>
+
+      <div class="categories-grid">
+        <a href="pages/servicos.html?categoria=Manutenção" class="category-card">
+          <div class="cat-icon-box">
+            <img src="assets/chave-de-boca-icon.png" alt="Manutenção e Elétrica" />
+          </div>
+          <h3>Manutenção &amp; Elétrica</h3>
+          <p>Reparos residenciais, instalações, montagem e manutenção geral.</p>
+          <span class="cat-link">Ver profissionais &rarr;</span>
+        </a>
+
+        <a href="pages/servicos.html?categoria=Hidráulica" class="category-card">
+          <div class="cat-icon-box">
+            <img src="assets/encanadoor.png" alt="Hidráulica" />
+          </div>
+          <h3>Hidráulica</h3>
+          <p>Vazamentos, encanamentos, torneiras, registros e caixas d'água.</p>
+          <span class="cat-link">Ver profissionais &rarr;</span>
+        </a>
+
+        <a href="pages/servicos.html?categoria=Construção" class="category-card">
+          <div class="cat-icon-box">
+            <img src="assets/pedreiro.png" alt="Construção e Reformas" />
+          </div>
+          <h3>Construção &amp; Reformas</h3>
+          <p>Alvenaria, pisos, pintura, acabamento e pequenas reformas.</p>
+          <span class="cat-link">Ver profissionais &rarr;</span>
+        </a>
+
+        <a href="pages/servicos.html?categoria=Limpeza" class="category-card">
+          <div class="cat-icon-box">
+            <img src="assets/vassoura.png" alt="Limpeza e Diaristas" />
+          </div>
+          <h3>Limpeza &amp; Diaristas</h3>
+          <p>Faxina residencial, limpeza pós-obra e higienização comercial.</p>
+          <span class="cat-link">Ver profissionais &rarr;</span>
+        </a>
+
+        <a href="pages/servicos.html?categoria=Jardinagem" class="category-card">
+          <div class="cat-icon-box">
+            <img src="assets/jardineiro.png" alt="Jardinagem" />
+          </div>
+          <h3>Jardinagem</h3>
+          <p>Poda, corte de grama, paisagismo e manutenção de áreas verdes.</p>
+          <span class="cat-link">Ver profissionais &rarr;</span>
+        </a>
+
+        <a href="pages/servicos.html?categoria=Beleza" class="category-card">
+          <div class="cat-icon-box">
+            <img src="assets/barbeiro.png" alt="Barbearia e Beleza" />
+          </div>
+          <h3>Barbearia &amp; Beleza</h3>
+          <p>Cortes, barba, estética e atendimento personalizado em domicílio.</p>
+          <span class="cat-link">Ver profissionais &rarr;</span>
+        </a>
+
+        <a href="pages/servicos.html?categoria=Fotografia" class="category-card">
+          <div class="cat-icon-box">
+            <img src="assets/fotografo.png" alt="Fotografia e Eventos" />
+          </div>
+          <h3>Fotografia &amp; Eventos</h3>
+          <p>Ensaios fotográficos, cobertura de eventos e retratos profissionais.</p>
+          <span class="cat-link">Ver profissionais &rarr;</span>
+        </a>
+
+        <a href="pages/servicos.html?categoria=Assistência" class="category-card">
+          <div class="cat-icon-box">
+            <img src="assets/engrenagem icon.png" alt="Assistência Técnica" />
+          </div>
+          <h3>Assistência Técnica</h3>
+          <p>Manutenção de aparelhos, eletrodomésticos e suporte especializado.</p>
+          <span class="cat-link">Ver profissionais &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEÇÃO 4: COMO FUNCIONA (ESTILO LEQUE INTERATIVO COM BRILHO) -->
+  <section class="how-it-works-section" id="como-funciona">
+    <div class="hiw-bg-blob blob-left" aria-hidden="true"></div>
+    <div class="hiw-bg-blob blob-right" aria-hidden="true"></div>
+
+    <div class="section-container hiw-container">
+      <div class="hiw-header-row">
+        <div class="hiw-title-block">
+          <span class="section-tag tag-dark">Simples e Rápido</span>
+          <h2 class="hiw-main-title reveal-words" data-animate-words>Como funciona</h2>
+        </div>
+
+        <div class="hiw-controls-block">
+          <p class="hiw-side-note">
+            Escolha como você quer usar o <strong>ServeCE</strong> na sua cidade:
+          </p>
+
+          <div class="role-switcher" role="tablist" aria-label="Modo de uso">
+            <button type="button" class="role-tab active" data-target="steps-cliente" role="tab" aria-selected="true">
+              Quero Contratar
+            </button>
+            <button type="button" class="role-tab" data-target="steps-prestador" role="tab" aria-selected="false">
+              Quero Prestar Serviços
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leque de 4 Cards: CLIENTE -->
+      <div class="fan-cards-deck" id="steps-cliente">
+        <article class="fan-card tone-emerald-1">
+          <span class="fan-step-label">Passo #1</span>
+          <div class="fan-illustration">
+            <img src="assets/servico1.png" alt="Explore os serviços" />
+          </div>
+          <h3>Explore os serviços</h3>
+          <p>Busque por especialidade ou cidade no Ceará e encontre profissionais verificados perto de você.</p>
+        </article>
+
+        <article class="fan-card tone-emerald-2">
+          <span class="fan-step-label">Passo #2</span>
+          <div class="fan-illustration">
+            <img src="assets/servico2.png" alt="Compare e solicite" />
+          </div>
+          <h3>Compare e solicite</h3>
+          <p>Confira a descrição completa, o valor inicial e as avaliações reais antes de fazer seu pedido.</p>
+        </article>
+
+        <article class="fan-card tone-emerald-3">
+          <span class="fan-step-label">Passo #3</span>
+          <div class="fan-illustration">
+            <img src="assets/servico3.png" alt="Combine direto" />
+          </div>
+          <h3>Combine direto</h3>
+          <p>Alinhe horário, endereço e todos os detalhes diretamente com o profissional escolhido.</p>
+        </article>
+
+        <article class="fan-card tone-emerald-4">
+          <span class="fan-step-label">Passo #4</span>
+          <div class="fan-illustration">
+            <img src="assets/icon.png" alt="Avalie o atendimento" />
+          </div>
+          <h3>Avalie o serviço</h3>
+          <p>Após a conclusão, deixe sua nota e ajude outros moradores a contratarem com segurança.</p>
+        </article>
+      </div>
+
+      <!-- Leque de 4 Cards: PRESTADOR -->
+      <div class="fan-cards-deck hidden" id="steps-prestador">
+        <article class="fan-card tone-emerald-1">
+          <span class="fan-step-label">Passo #1</span>
+          <div class="fan-illustration">
+            <img src="assets/servico2.png" alt="Crie seu perfil" />
+          </div>
+          <h3>Crie seu perfil</h3>
+          <p>Cadastre-se gratuitamente, informe sua especialidade, cidade de atuação e telefone de contato.</p>
+        </article>
+
+        <article class="fan-card tone-emerald-2">
+          <span class="fan-step-label">Passo #2</span>
+          <div class="fan-illustration">
+            <img src="assets/servico1.png" alt="Publique seus serviços" />
+          </div>
+          <h3>Publique serviços</h3>
+          <p>Descreva o que você faz de melhor e defina um preço base para aparecer nas buscas da região.</p>
+        </article>
+
+        <article class="fan-card tone-emerald-3">
+          <span class="fan-step-label">Passo #3</span>
+          <div class="fan-illustration">
+            <img src="assets/servico3.png" alt="Receba solicitações" />
+          </div>
+          <h3>Receba pedidos</h3>
+          <p>Acompanhe os clientes interessados no seu painel e combine o atendimento sem intermediários.</p>
+        </article>
+
+        <article class="fan-card tone-emerald-4">
+          <span class="fan-step-label">Passo #4</span>
+          <div class="fan-illustration">
+            <img src="assets/icon.png" alt="Conquiste reputação" />
+          </div>
+          <h3>Ganhe destaque</h3>
+          <p>Acumule avaliações 5 estrelas e apareça no topo das recomendações da sua cidade.</p>
+        </article>
+      </div>
+
+      <!-- Botões de Ação -->
+      <div class="steps-cta-box">
+        <a href="pages/servicos.html" class="btn-steps-primary">Explorar Serviços Agora</a>
+        <a href="pages/cadastro.html?tipo=prestador" class="btn-steps-secondary">Cadastrar Meu Serviço</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rodapé Institucional -->
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-brand-info">
+        <img src="assets/icon.png" alt="Ícone ServeCE" class="footer-icon" />
+        <div class="footer-legal-text">
+          <p>© Copyright 2026 - ServeCE - Todos os direitos reservados ServeCE Plataforma de Serviços Ltda.</p>
+          <p>Sobral &amp; Serra da Ibiapaba - Ceará, Brasil • Conectando clientes e profissionais</p>
+        </div>
+      </div>
+
+      <nav class="footer-links" aria-label="Links institucionais">
+        <a href="#termos">Termos e condições de uso</a>
+        <a href="#conduta">Código de conduta</a>
+        <a href="#privacidade">Privacidade</a>
+        <a href="#seguranca">Dicas de segurança</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
