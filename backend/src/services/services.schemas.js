@@ -64,7 +64,7 @@ const positiveQueryInteger = (maximum, label, defaultValue) =>
 const priceQuerySchema = (label) =>
   z
     .string()
-    .regex(/^(?:0|[1-9]\d{0,7})(?:\.\d{1,2})?$/, `${label} deve ser um valor monetário válido com até duas casas decimais.`)
+    .regex(/^\d{1,8}(?:\.\d{1,2})?$/, `${label} deve ser um valor monetário válido com até duas casas decimais.`)
     .transform(Number)
     .optional();
 
