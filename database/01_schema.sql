@@ -32,12 +32,16 @@ CREATE TABLE usuarios (
 
 -- 2. Telefones (atributo multivalorado de usuário: 1 usuário -> N telefones)
 CREATE TABLE telefones (
-  id         INT AUTO_INCREMENT PRIMARY KEY,
+  id INT AUTO_INCREMENT PRIMARY KEY,
   usuario_id INT NOT NULL,
   numero     VARCHAR(15) NOT NULL,   -- só dígitos, com DDD
   principal  BOOLEAN NOT NULL DEFAULT FALSE,
+  usuario_principal_id INT GENERATED ALWAYS AS (
+    CASE WHEN principal = TRUE THEN usuario_id ELSE NULL END
+  ) STORED,
   FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
-  UNIQUE (usuario_id, numero)
+  UNIQUE (usuario_id, numero),
+  UNIQUE KEY uq_telefones_um_principal (usuario_principal_id)
 );
 
 -- 3. Perfis profissionais (no máximo 1 por usuário)
@@ -95,6 +99,7 @@ CREATE TABLE avaliacoes (
   contratacao_id INT NOT NULL UNIQUE,
   nota           TINYINT NOT NULL,
   comentario     TEXT,
+  moderacao ENUM('publicada', 'comentario_oculto', 'oculta') NOT NULL DEFAULT 'publicada',
   data           DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (contratacao_id) REFERENCES contratacoes(id),
   CHECK (nota BETWEEN 1 AND 5)
@@ -114,11 +119,222 @@ BEGIN
         SELECT 1
         FROM contratacoes
         WHERE id = NEW.contratacao_id
+          AND status = 'atendido'
           AND conclusao_confirmada_cliente_em IS NOT NULL
           AND conclusao_confirmada_prestador_em IS NOT NULL
     ) THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'A avaliação exige a confirmação de conclusão das duas partes.';
+            SET MESSAGE_TEXT = 'A avaliação exige uma contratação atendida e confirmada pelas duas partes.';
+    END IF;
+END$$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE TRIGGER trg_contratacoes_concluir_com_confirmacoes
+BEFORE UPDATE ON contratacoes
+FOR EACH ROW
+BEGIN
+    IF OLD.status = 'contatado'
+       AND NEW.status = 'contatado'
+       AND NEW.conclusao_confirmada_cliente_em IS NOT NULL
+       AND NEW.conclusao_confirmada_prestador_em IS NOT NULL
+    THEN
+        SET NEW.status = 'atendido';
+    END IF;
+END$$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE TRIGGER trg_avaliacoes_preservar_contratacao
+BEFORE UPDATE ON avaliacoes
+FOR EACH ROW
+BEGIN
+    IF NEW.contratacao_id <> OLD.contratacao_id THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Uma avaliação não pode ser transferida para outra contratação.';
+    END IF;
+END$$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE TRIGGER trg_contratacoes_preservar_conclusao_avaliada
+BEFORE UPDATE ON contratacoes
+FOR EACH ROW
+BEGIN
+    IF (
+        (OLD.conclusao_confirmada_cliente_em IS NOT NULL
+         AND NEW.conclusao_confirmada_cliente_em IS NULL)
+        OR
+        (OLD.conclusao_confirmada_prestador_em IS NOT NULL
+         AND NEW.conclusao_confirmada_prestador_em IS NULL)
+        OR
+        (OLD.status = 'atendido' AND NEW.status <> 'atendido')
+    ) AND EXISTS (
+        SELECT 1
+        FROM avaliacoes
+        WHERE contratacao_id = OLD.id
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Uma contratação já avaliada não pode perder confirmações nem o status atendido.';
+    END IF;
+END$$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE TRIGGER trg_servicos_validar_telefone_insert
+BEFORE INSERT ON servicos
+FOR EACH ROW
+BEGIN
+    IF NEW.telefone_id IS NOT NULL AND NOT EXISTS (
+        SELECT 1
+        FROM perfis_profissionais AS p
+        JOIN telefones AS t ON t.usuario_id = p.usuario_id
+        WHERE p.id = NEW.perfil_id
+          AND t.id = NEW.telefone_id
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'O telefone deve pertencer ao dono do perfil profissional.';
+    END IF;
+END$$
+
+CREATE TRIGGER trg_servicos_validar_telefone_update
+BEFORE UPDATE ON servicos
+FOR EACH ROW
+BEGIN
+    IF NEW.telefone_id IS NOT NULL AND NOT EXISTS (
+        SELECT 1
+        FROM perfis_profissionais AS p
+        JOIN telefones AS t ON t.usuario_id = p.usuario_id
+        WHERE p.id = NEW.perfil_id
+          AND t.id = NEW.telefone_id
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'O telefone deve pertencer ao dono do perfil profissional.';
+    END IF;
+END$$
+
+CREATE TRIGGER trg_telefones_preservar_dono
+BEFORE UPDATE ON telefones
+FOR EACH ROW
+BEGIN
+    IF NEW.usuario_id <> OLD.usuario_id THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'O dono de um telefone cadastrado não pode ser alterado.';
+    END IF;
+END$$
+
+CREATE TRIGGER trg_perfis_preservar_dono
+BEFORE UPDATE ON perfis_profissionais
+FOR EACH ROW
+BEGIN
+    IF NEW.usuario_id <> OLD.usuario_id THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'O dono de um perfil profissional não pode ser alterado.';
+    END IF;
+END$$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE TRIGGER trg_contratacoes_exigir_servico_ativo
+BEFORE INSERT ON contratacoes
+FOR EACH ROW
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM servicos
+        WHERE id = NEW.servico_id
+          AND status = 'ativo'
+        FOR SHARE
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Só é possível contratar um serviço ativo.';
+    END IF;
+END$$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE TRIGGER trg_contratacoes_exigir_vinculos_ativos
+BEFORE INSERT ON contratacoes
+FOR EACH ROW FOLLOWS trg_contratacoes_exigir_servico_ativo
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM servicos AS s
+        JOIN perfis_profissionais AS p ON p.id = s.perfil_id
+        JOIN usuarios AS prestador ON prestador.id = p.usuario_id
+        JOIN categorias AS cat ON cat.id = s.categoria_id
+        JOIN usuarios AS cliente ON cliente.id = NEW.usuario_id
+        WHERE s.id = NEW.servico_id
+          AND p.status = 'ativo'
+          AND prestador.ativo = TRUE
+          AND cat.ativa = TRUE
+          AND cliente.ativo = TRUE
+        FOR SHARE
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'A contratação exige perfil, categoria e contas de cliente e prestador ativos.';
+    END IF;
+END$$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE TRIGGER trg_contratacoes_impedir_autocontratacao
+BEFORE INSERT ON contratacoes
+FOR EACH ROW FOLLOWS trg_contratacoes_exigir_vinculos_ativos
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM servicos AS s
+        JOIN perfis_profissionais AS p ON p.id = s.perfil_id
+        WHERE s.id = NEW.servico_id
+          AND p.usuario_id = NEW.usuario_id
+        FOR SHARE
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Você não pode contratar o próprio anúncio.';
+    END IF;
+END$$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE TRIGGER trg_contratacoes_preservar_vinculos
+BEFORE UPDATE ON contratacoes
+FOR EACH ROW
+BEGIN
+    IF NEW.usuario_id <> OLD.usuario_id
+       OR NEW.servico_id <> OLD.servico_id THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'O cliente e o serviço de uma contratação cadastrada não podem ser alterados.';
+    END IF;
+END$$
+
+DELIMITER ;
+
+DELIMITER $$
+
+CREATE TRIGGER trg_servicos_preservar_perfil
+BEFORE UPDATE ON servicos
+FOR EACH ROW
+BEGIN
+    IF NEW.perfil_id <> OLD.perfil_id THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Um anúncio cadastrado não pode ser transferido para outro perfil.';
     END IF;
 END$$
 

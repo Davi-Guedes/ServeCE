@@ -33,6 +33,7 @@ LEFT JOIN (
         ON ct.servico_id = sv.id
     INNER JOIN avaliacoes AS a
         ON a.contratacao_id = ct.id
+    WHERE a.moderacao <> 'oculta'
     GROUP BY sv.perfil_id
 ) AS reputacao
     ON reputacao.perfil_id = p.id
