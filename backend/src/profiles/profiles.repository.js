@@ -1,10 +1,7 @@
 const { pool } = require('../config/database');
 
 function mapProfile(row) {
-  if (!row) {
-    return null;
-  }
-
+  if (!row) return null;
   return {
     id: Number(row.id),
     nome_perfil: row.nome_perfil,
@@ -21,7 +18,6 @@ async function findByOwnerId(userId) {
      LIMIT 1`,
     [userId],
   );
-
   return mapProfile(rows[0]);
 }
 
@@ -31,7 +27,6 @@ async function createForOwner(userId, { nome_perfil, descricao }) {
      VALUES (?, ?, ?)`,
     [userId, nome_perfil, descricao ?? null],
   );
-
   return {
     id: Number(result.insertId),
     nome_perfil,
@@ -43,22 +38,18 @@ async function createForOwner(userId, { nome_perfil, descricao }) {
 async function updateForOwner(userId, fields) {
   const assignments = [];
   const values = [];
-
   if (fields.nome_perfil !== undefined) {
     assignments.push('nome_perfil = ?');
     values.push(fields.nome_perfil);
   }
-
   if (fields.descricao !== undefined) {
     assignments.push('descricao = ?');
     values.push(fields.descricao);
   }
-
   if (fields.status !== undefined) {
     assignments.push('status = ?');
     values.push(fields.status);
   }
-
   values.push(userId);
   await pool.execute(
     `UPDATE perfis_profissionais
@@ -66,7 +57,6 @@ async function updateForOwner(userId, fields) {
      WHERE usuario_id = ?`,
     values,
   );
-
   return findByOwnerId(userId);
 }
 
@@ -79,11 +69,8 @@ async function findPublicProfile(profileId) {
      LIMIT 1`,
     [profileId],
   );
-
   const profile = mapProfile(profileRows[0]);
-  if (!profile) {
-    return null;
-  }
+  if (!profile) return null;
 
   const [serviceRows] = await pool.execute(
     `SELECT
@@ -95,23 +82,7 @@ async function findPublicProfile(profileId) {
        s.cidade,
        s.criado_em,
        c.id AS categoria_id,
-       c.nome AS categoria,
-       COALESCE(
-         (
-           SELECT t_service.numero
-           FROM telefones t_service
-           WHERE t_service.id = s.telefone_id
-             AND t_service.usuario_id = p.usuario_id
-         ),
-         (
-           SELECT t_primary.numero
-           FROM telefones t_primary
-           WHERE t_primary.usuario_id = p.usuario_id
-             AND t_primary.principal = TRUE
-           ORDER BY t_primary.id
-           LIMIT 1
-         )
-       ) AS telefone
+       c.nome AS categoria
      FROM servicos s
      INNER JOIN categorias c ON c.id = s.categoria_id
      INNER JOIN perfis_profissionais p ON p.id = s.perfil_id
@@ -141,7 +112,6 @@ async function findPublicProfile(profileId) {
   );
 
   const reputation = reputationRows[0];
-
   return {
     profile,
     services: serviceRows.map((service) => ({
@@ -151,16 +121,11 @@ async function findPublicProfile(profileId) {
       valor_min: service.valor_min === null ? null : Number(service.valor_min),
       bairro: service.bairro,
       cidade: service.cidade,
-      telefone: service.telefone,
       criado_em: service.criado_em,
-      categoria: {
-        id: Number(service.categoria_id),
-        nome: service.categoria,
-      },
+      categoria: { id: Number(service.categoria_id), nome: service.categoria },
     })),
     reputation: {
-      media:
-        reputation.media === null ? null : Math.round(Number(reputation.media) * 10) / 10,
+      media: reputation.media === null ? null : Math.round(Number(reputation.media) * 10) / 10,
       total_avaliacoes: Number(reputation.total_avaliacoes),
     },
     reviews: reviewRows.map((review) => ({

@@ -140,6 +140,119 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderProfile();
   }
 
+  function contractStatusLabel(status) {
+    return status === 'atendido' ? 'Atendido'
+      : status === 'nao_atendido' ? 'Não atendido'
+        : 'Aguardando confirmação';
+  }
+
+  function renderContractCard(contract, role) {
+    const card = document.createElement('article');
+    card.className = 'item-card';
+    const top = document.createElement('div');
+    top.className = 'item-card-top';
+    const date = document.createElement('span');
+    date.className = 'item-date';
+    date.textContent = new Date(contract.data).toLocaleDateString('pt-BR');
+    const badge = document.createElement('span');
+    badge.className = 'status-pill status-' + contract.status;
+    badge.textContent = contractStatusLabel(contract.status);
+    top.append(date, badge);
+
+    const title = document.createElement('h3');
+    title.textContent = contract.service_nome;
+    const detail = document.createElement('p');
+    detail.className = 'item-sub';
+    detail.textContent = role === 'client'
+      ? 'Prestador: ' + contract.perfil_nome + ' • ' + contract.cidade
+      : 'Cliente: ' + contract.cliente_nome + ' • ' + contract.cidade;
+
+    const tracker = document.createElement('div');
+    tracker.className = 'confirmation-tracker';
+    const clientStep = document.createElement('span');
+    clientStep.className = 'conf-step' + (contract.cliente_confirmou ? ' done' : '');
+    clientStep.textContent = (contract.cliente_confirmou ? '✓ ' : '○ ') + 'Cliente confirmou';
+    const providerStep = document.createElement('span');
+    providerStep.className = 'conf-step' + (contract.prestador_confirmou ? ' done' : '');
+    providerStep.textContent = (contract.prestador_confirmou ? '✓ ' : '○ ') + 'Prestador confirmou';
+    tracker.append(clientStep, providerStep);
+    card.append(top, title, detail, tracker);
+
+    if (contract.status === 'contatado') {
+      const status = document.createElement('p');
+      status.className = 'item-sub';
+      status.setAttribute('role', 'status');
+      const actions = document.createElement('div');
+      actions.className = 'btn-group-inline';
+      const yes = document.createElement('button');
+      yes.type = 'button';
+      yes.className = 'btn-action-sm btn-mint';
+      yes.textContent = 'Sim, fui atendido';
+      const no = document.createElement('button');
+      no.type = 'button';
+      no.className = 'btn-action-sm btn-danger-soft';
+      no.textContent = 'Não fui atendido';
+      const respond = (wasAttended, button) => action(button, 'click', async () => {
+        const question = wasAttended
+          ? 'Confirma que o serviço foi realizado? Essa confirmação será registrada e aguardará a outra parte.'
+          : 'Confirma que o serviço NÃO foi realizado? A contratação será marcada como não atendida.';
+        if (!confirm(question)) return;
+        const result = await api('/contracts/' + contract.id + '/confirmation', {
+          method: 'PATCH',
+          body: { foi_atendido: wasAttended },
+        });
+        status.textContent = result.contract.status === 'atendido'
+          ? 'As duas partes confirmaram. Contratação marcada como atendida.'
+          : result.contract.status === 'nao_atendido'
+            ? 'Contratação marcada como não atendida.'
+            : 'Sua confirmação foi registrada. Aguardando a outra parte.';
+        await loadContractLists();
+      });
+      respond(true, yes);
+      respond(false, no);
+      actions.append(yes, no);
+      card.append(status, actions);
+    } else if (contract.status === 'atendido') {
+      const note = document.createElement('p');
+      note.className = 'item-sub';
+      note.textContent = 'Atendimento confirmado pelas duas partes.';
+      card.append(note);
+    } else {
+      const note = document.createElement('p');
+      note.className = 'item-sub';
+      note.textContent = 'Uma das partes informou que não foi atendida.';
+      card.append(note);
+    }
+    return card;
+  }
+
+  async function loadContractLists() {
+    let mine;
+    let received;
+    try {
+      [mine, received] = await Promise.all([
+        api('/contracts/me'),
+        api('/contracts/received'),
+      ]);
+    } catch (error) {
+      if (error.status === 401) report(error);
+      else {
+        byId('clientContractsList').textContent = 'Não foi possível carregar suas contratações: ' + error.message;
+        byId('providerOrdersList').textContent = 'Não foi possível carregar os pedidos: ' + error.message;
+      }
+      return;
+    }
+    const clientList = byId('clientContractsList');
+    const providerList = byId('providerOrdersList');
+    clientList.replaceChildren();
+    providerList.replaceChildren();
+    for (const contract of mine.contracts) clientList.append(renderContractCard(contract, 'client'));
+    for (const contract of received.contracts) providerList.append(renderContractCard(contract, 'provider'));
+    if (!mine.contracts.length) clientList.textContent = 'Você ainda não possui contratações.';
+    if (!received.contracts.length) providerList.textContent = 'Você ainda não recebeu pedidos de contratação.';
+  }
+
+
   function showTab() {
     const tabs = document.querySelectorAll('.sidebar-tab');
     const selected = [...tabs].find((button) => '#' + button.dataset.tab === location.hash) || tabs[0];
@@ -283,5 +396,5 @@ document.addEventListener('DOMContentLoaded', async () => {
   showTab();
   message.textContent = '';
   grid.classList.remove('hidden');
-  await Promise.all([loadProfile(), loadMyServices()]);
+  await Promise.all([loadProfile(), loadMyServices(), loadContractLists()]);
 });
