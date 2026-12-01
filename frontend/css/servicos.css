@@ -635,3 +635,54 @@
     font-size: 0.82rem;
   }
 }
+
+/* Filtros de localização detalhada e faixa de preço */
+.catalog-extra-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(150px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px;
+  background-color: #FFFFFF;
+  border-radius: 22px;
+  box-shadow: 0 10px 28px rgba(17, 0, 122, 0.08);
+  text-align: left;
+}
+
+.catalog-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.catalog-filter-field label {
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.catalog-filter-field input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  background-color: #F8FAFC;
+  color: #14141F;
+  font: inherit;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.catalog-filter-field input:focus {
+  border-color: #11007A;
+  background-color: #FFFFFF;
+}
+
+@media (max-width: 760px) {
+  .catalog-extra-filters {
+    grid-template-columns: 1fr;
+    border-radius: 20px;
+  }
+}
