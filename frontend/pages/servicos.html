@@ -9,210 +9,88 @@
   <link rel="stylesheet" href="../css/servicos.css" />
 </head>
 <body class="catalog-body">
-  <!-- Navbar Flutuante em Pílula -->
   <header class="navbar-wrapper">
     <nav class="navbar">
       <a href="../index.html" class="brand-logo" aria-label="ServeCE Início">
         <img src="../assets/ServeCE colorido.png" alt="ServeCE" class="navbar-logo-img" />
       </a>
-
       <ul class="nav-links" id="navLinks">
         <li><a href="../index.html">Início</a></li>
         <li><a href="servicos.html" class="active">Explorar Serviços</a></li>
         <li><a href="../index.html#categorias">Categorias</a></li>
         <li><a href="../index.html#como-funciona">Como Funciona</a></li>
       </ul>
-
       <div class="nav-actions" id="navActions">
         <a href="login.html" class="btn-nav-login">Entrar</a>
         <a href="cadastro.html" class="btn-nav-register">Criar Conta</a>
       </div>
-
-      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu"><span></span><span></span><span></span></button>
     </nav>
   </header>
 
-  <!-- Cabeçalho Verde com Padrão de Ícones + Degradê Radial -->
   <section class="catalog-header">
     <div class="catalog-header-content">
       <span class="catalog-badge">Catálogo de Profissionais</span>
       <h1 class="catalog-title">Encontre o serviço ideal</h1>
-      <p class="catalog-subtitle">
-        Filtre por categoria, cidade ou palavra-chave e solicite atendimento direto com prestadores do Ceará.
-      </p>
-
-      <!-- Barra de Busca e Filtro por Cidade -->
+      <p class="catalog-subtitle">Filtre por categoria, cidade ou palavra-chave e solicite atendimento direto com prestadores do Ceará.</p>
       <div class="search-bar-box">
         <div class="search-input-group">
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input
-            type="text"
-            id="searchInput" maxlength="120"
-            placeholder="Busque por serviço ou profissional (ex: eletricista, diarista, fotógrafo...)"
-            autocomplete="off"
-          />
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="searchInput" maxlength="120" placeholder="Busque por serviço ou profissional (ex: eletricista, diarista, fotógrafo...)" autocomplete="off" />
         </div>
-
         <div class="city-select-group">
           <select id="cityFilter" aria-label="Filtrar por cidade">
-            <option value="">Todas as cidades</option>
-            <option value="Sobral">Sobral</option>
-            <option value="Tianguá">Tianguá</option>
-            <option value="Fortaleza">Fortaleza</option>
-            <option value="Juazeiro do Norte">Juazeiro do Norte</option>
-            <option value="Caucaia">Caucaia</option>
+            <option value="">Todas as cidades</option><option value="Sobral">Sobral</option><option value="Tianguá">Tianguá</option><option value="Fortaleza">Fortaleza</option><option value="Juazeiro do Norte">Juazeiro do Norte</option><option value="Caucaia">Caucaia</option>
           </select>
         </div>
-
         <button type="button" id="clearFiltersBtn" class="btn-clear-filters">Limpar</button>
       </div>
-
       <div class="catalog-extra-filters" aria-label="Filtros adicionais">
-        <div class="catalog-filter-field">
-          <label for="neighborhoodFilter">Bairro</label>
-          <input
-            type="text"
-            id="neighborhoodFilter"
-            maxlength="80"
-            placeholder="Todos os bairros"
-            autocomplete="address-level3"
-          />
-        </div>
-        <div class="catalog-filter-field">
-          <label for="minimumPriceFilter">Preço mínimo (R$)</label>
-          <input
-            type="number"
-            id="minimumPriceFilter"
-            min="0"
-            max="99999999.99"
-            step="0.01"
-            inputmode="decimal"
-            placeholder="Sem mínimo"
-          />
-        </div>
-        <div class="catalog-filter-field">
-          <label for="maximumPriceFilter">Preço máximo (R$)</label>
-          <input
-            type="number"
-            id="maximumPriceFilter"
-            min="0"
-            max="99999999.99"
-            step="0.01"
-            inputmode="decimal"
-            placeholder="Sem máximo"
-          />
-        </div>
+        <div class="catalog-filter-field"><label for="neighborhoodFilter">Bairro</label><input type="text" id="neighborhoodFilter" maxlength="80" placeholder="Todos os bairros" autocomplete="address-level3" /></div>
+        <div class="catalog-filter-field"><label for="minimumPriceFilter">Preço mínimo (R$)</label><input type="number" id="minimumPriceFilter" min="0" max="99999999.99" step="0.01" inputmode="decimal" placeholder="Sem mínimo" /></div>
+        <div class="catalog-filter-field"><label for="maximumPriceFilter">Preço máximo (R$)</label><input type="number" id="maximumPriceFilter" min="0" max="99999999.99" step="0.01" inputmode="decimal" placeholder="Sem máximo" /></div>
       </div>
     </div>
   </section>
 
-  <!-- Barra de Categorias em Pílula -->
   <main class="catalog-main">
-    <div class="categories-strip" id="categoryPills">
-      <button class="cat-pill active" data-category="todos">Todos</button>
-    </div>
-
+    <div class="categories-strip" id="categoryPills"><button class="cat-pill active" data-category="todos">Todos</button></div>
     <div class="results-toolbar">
       <p id="resultsCount" role="status" class="results-count">Carregando serviços...</p>
-      <div class="sort-box">
-        <label for="sortSelect">Ordenar por:</label>
-        <select id="sortSelect">
-          <option value="recentes">Mais recentes</option>
-          <option value="menor-preco">Menor preço</option>
-          <option value="maior-preco">Maior preço</option>
-          <option value="avaliacao">Melhor avaliação</option>
-        </select>
-      </div>
+      <div class="sort-box"><label for="sortSelect">Ordenar por:</label><select id="sortSelect"><option value="recentes">Mais recentes</option><option value="menor-preco">Menor preço</option><option value="maior-preco">Maior preço</option><option value="avaliacao">Melhor avaliação</option></select></div>
     </div>
-
-    <!-- Grade de Cards de Serviços -->
     <div class="services-grid" id="servicesGrid"></div>
     <template id="serviceCard">
       <article class="service-card">
-        <div class="card-photo-wrap">
-          <a class="card-photo-link" aria-label="Ver perfil profissional"><img src="../assets/fundo_servicos.png" alt="" /></a>
-          <div class="card-photo-badges"><span class="card-category"></span><span class="card-rating"></span></div>
-        </div>
+        <div class="card-photo-wrap"><a class="card-photo-link" aria-label="Ver perfil profissional"><img src="../assets/fundo_servicos.png" alt="" /></a><div class="card-photo-badges"><span class="card-category"></span><span class="card-rating"></span></div></div>
         <div class="card-body-content">
           <div><h2 class="card-title"></h2><p class="card-desc"></p></div>
-          <div>
-            <div class="card-provider-row">
-              <a class="provider-profile-link"><strong></strong><span></span></a>
-              <a class="btn-view-profile">Ver perfil</a>
-            </div>
-            <div class="card-footer"><div class="card-price"><span>Valor mínimo</span><strong></strong></div>
-              <button type="button" class="btn-hire-service">Ver detalhes</button>
-            </div>
+          <div><div class="card-provider-row"><a class="provider-profile-link"><strong></strong><span></span></a><a class="btn-view-profile">Ver perfil</a></div>
+            <div class="card-footer"><div class="card-price"><span>Valor mínimo</span><strong></strong></div><button type="button" class="btn-hire-service">Ver detalhes</button></div>
           </div>
         </div>
       </article>
     </template>
-
-    <!-- Estado Vazio -->
     <div class="empty-state hidden" id="emptyState">
-      <img src="../assets/icon.png" alt="" class="empty-icon" />
-      <h3>Nenhum serviço encontrado</h3>
-      <p>Tente buscar por outro termo ou limpar os filtros selecionados.</p>
-      <button type="button" id="resetEmptyBtn" class="btn-hero-primary">Ver todos os serviços</button>
+      <img src="../assets/icon.png" alt="" class="empty-icon" /><h3>Nenhum serviço encontrado</h3><p>Tente buscar por outro termo ou limpar os filtros selecionados.</p><button type="button" id="resetEmptyBtn" class="btn-hero-primary">Ver todos os serviços</button>
     </div>
-
     <nav class="services-pagination hidden" id="servicesPagination" aria-label="Paginação do catálogo">
-      <button type="button" id="previousPageBtn" class="pagination-button" disabled>Anterior</button>
-      <span id="paginationInfo" class="pagination-info" aria-live="polite"></span>
-      <button type="button" id="nextPageBtn" class="pagination-button" disabled>Próxima</button>
+      <button type="button" id="previousPageBtn" class="pagination-button" disabled>Anterior</button><span id="paginationInfo" class="pagination-info" aria-live="polite"></span><button type="button" id="nextPageBtn" class="pagination-button" disabled>Próxima</button>
     </nav>
   </main>
 
-  <!-- Modal Rápido de Detalhes / Solicitação -->
   <div class="modal-backdrop hidden" id="serviceModal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <button class="modal-close" id="closeModalBtn" aria-label="Fechar">&times;</button>
-      <span class="modal-category-tag" id="modalCategory">Categoria</span>
-      <h2 id="modalTitle">Título do Serviço</h2>
-      <p class="modal-provider" id="modalProvider">Prestador • Cidade</p>
-      <p class="modal-description" id="modalDescription">Descrição completa...</p>
-
-      <div class="modal-price-row">
-        <div>
-          <span class="price-label">Valor base estimado</span>
-          <strong class="price-value" id="modalPrice">R$ 0,00</strong>
-        </div>
-        <span class="modal-rating" id="modalRating">★ 5.0</span>
-      </div>
-
-      <a id="contactService" class="btn-confirm-request" target="_blank" rel="noopener">Conversar no WhatsApp</a>
-      <span id="noServicePhone">Telefone indisponível.</span>
+      <span class="modal-category-tag" id="modalCategory">Categoria</span><h2 id="modalTitle">Título do Serviço</h2><p class="modal-provider" id="modalProvider">Prestador • Cidade</p><p class="modal-description" id="modalDescription">Descrição completa...</p>
+      <div class="modal-price-row"><div><span class="price-label">Valor base estimado</span><strong class="price-value" id="modalPrice">R$ 0,00</strong></div><span class="modal-rating" id="modalRating">★ 5.0</span></div>
+      <p id="hireMessage" role="status"></p>
+      <button type="button" id="hireServiceButton" class="btn-confirm-request">Confirmar contratação e liberar telefone</button>
+      <a id="contactService" class="btn-confirm-request hidden" target="_blank" rel="noopener">Conversar com o prestador no WhatsApp</a>
     </div>
   </div>
 
-  <!-- Rodapé Institucional -->
-  <footer class="site-footer">
-    <div class="footer-container">
-      <div class="footer-brand-info">
-        <img src="../assets/icon.png" alt="Ícone ServeCE" class="footer-icon" />
-        <div class="footer-legal-text">
-          <p>© Copyright 2026 - ServeCE - Todos os direitos reservados ServeCE Plataforma de Serviços Ltda.</p>
-          <p>Sobral &amp; Serra da Ibiapaba - Ceará, Brasil • Conectando clientes e profissionais</p>
-        </div>
-      </div>
-
-      <nav class="footer-links" aria-label="Links institucionais">
-        <a href="#termos">Termos e condições de uso</a>
-        <a href="#conduta">Código de conduta</a>
-        <a href="#privacidade">Privacidade</a>
-        <a href="#seguranca">Dicas de segurança</a>
-      </nav>
-    </div>
-  </footer>
-
-  <script src="../js/api.js"></script>
-  <script src="../js/servicos.js"></script>
+  <footer class="site-footer"><div class="footer-container"><div class="footer-brand-info"><img src="../assets/icon.png" alt="Ícone ServeCE" class="footer-icon" /><div class="footer-legal-text"><p>© Copyright 2026 - ServeCE - Todos os direitos reservados ServeCE Plataforma de Serviços Ltda.</p><p>Sobral &amp; Serra da Ibiapaba - Ceará, Brasil • Conectando clientes e profissionais</p></div></div><nav class="footer-links" aria-label="Links institucionais"><a href="#termos">Termos e condições de uso</a><a href="#conduta">Código de conduta</a><a href="#privacidade">Privacidade</a><a href="#seguranca">Dicas de segurança</a></nav></div></footer>
+  <script src="../js/api.js"></script><script src="../js/servicos.js"></script>
 </body>
 </html>
