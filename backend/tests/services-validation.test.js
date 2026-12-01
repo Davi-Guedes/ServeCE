@@ -130,6 +130,12 @@ test('service search accepts valid minimum and maximum price filters', () => {
   assert.equal(result.success, true);
   assert.equal(result.data.preco_min, 50);
   assert.equal(result.data.preco_max, 250.9);
+
+  const leadingZeros = serviceSearchSchema.safeParse({
+    preco_min: '00050.00',
+  });
+  assert.equal(leadingZeros.success, true);
+  assert.equal(leadingZeros.data.preco_min, 50);
 });
 
 test('service search accepts zero as a price and a single-sided price range', () => {
