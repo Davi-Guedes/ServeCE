@@ -72,3 +72,39 @@ test('service search accepts the catalog sort options only', () => {
   }
   assert.equal(serviceSearchSchema.safeParse({ ordem: 'desconhecida' }).success, false);
 });
+
+
+test('service search applies default pagination values', () => {
+  const result = serviceSearchSchema.safeParse({});
+
+  assert.equal(result.success, true);
+  assert.equal(result.data.page, 1);
+  assert.equal(result.data.limit, 12);
+});
+
+test('service search accepts valid pagination values as query strings', () => {
+  const result = serviceSearchSchema.safeParse({
+    page: '3',
+    limit: '25',
+    q: 'eletricista',
+    categoria_id: '2',
+    cidade: 'Sobral',
+    bairro: 'Centro',
+    ordem: 'menor-preco',
+  });
+
+  assert.equal(result.success, true);
+  assert.equal(result.data.page, 3);
+  assert.equal(result.data.limit, 25);
+  assert.equal(result.data.categoria_id, 2);
+});
+
+test('service search rejects invalid or excessive pagination values', () => {
+  for (const page of ['0', '-1', '1.5', 'abc', '1000001']) {
+    assert.equal(serviceSearchSchema.safeParse({ page }).success, false, `page=${page}`);
+  }
+
+  for (const limit of ['0', '-1', '1.5', 'abc', '51']) {
+    assert.equal(serviceSearchSchema.safeParse({ limit }).success, false, `limit=${limit}`);
+  }
+});
