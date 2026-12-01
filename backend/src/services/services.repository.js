@@ -12,32 +12,14 @@ const serviceSelect = `SELECT
     s.status,
     s.criado_em,
     c.nome AS categoria_nome,
-    p.nome_perfil,
-    COALESCE(
-      (
-        SELECT t_service.numero
-        FROM telefones t_service
-        WHERE t_service.id = s.telefone_id
-          AND t_service.usuario_id = p.usuario_id
-      ),
-      (
-        SELECT t_primary.numero
-        FROM telefones t_primary
-        WHERE t_primary.usuario_id = p.usuario_id
-          AND t_primary.principal = TRUE
-        ORDER BY t_primary.id
-        LIMIT 1
-      )
-    ) AS telefone`;
+    p.nome_perfil`;
 
 const serviceFrom = `FROM servicos s
   INNER JOIN categorias c ON c.id = s.categoria_id
   INNER JOIN perfis_profissionais p ON p.id = s.perfil_id`;
 
 function mapService(row) {
-  if (!row) {
-    return null;
-  }
+  if (!row) return null;
 
   return {
     id: Number(row.id),
@@ -48,7 +30,6 @@ function mapService(row) {
     cidade: row.cidade,
     status: row.status,
     criado_em: row.criado_em,
-    telefone: row.telefone || null,
     categoria: {
       id: Number(row.categoria_id),
       nome: row.categoria_nome,
@@ -70,10 +51,7 @@ async function findProfileByOwnerId(userId) {
     [userId],
   );
 
-  if (!rows[0]) {
-    return null;
-  }
-
+  if (!rows[0]) return null;
   return { id: Number(rows[0].id), status: rows[0].status };
 }
 
@@ -82,7 +60,6 @@ async function isActiveCategory(categoryId) {
     'SELECT id FROM categorias WHERE id = ? AND ativa = TRUE LIMIT 1',
     [categoryId],
   );
-
   return rows.length > 0;
 }
 
@@ -91,7 +68,6 @@ async function phoneBelongsToOwner(phoneId, userId) {
     'SELECT id FROM telefones WHERE id = ? AND usuario_id = ? LIMIT 1',
     [phoneId, userId],
   );
-
   return rows.length > 0;
 }
 
@@ -108,27 +84,22 @@ async function listPublic(filters) {
     conditions.push('s.categoria_id = ?');
     values.push(filters.categoria_id);
   }
-
   if (filters.cidade !== undefined) {
     conditions.push('s.cidade = ?');
     values.push(filters.cidade);
   }
-
   if (filters.bairro !== undefined) {
     conditions.push('s.bairro = ?');
     values.push(filters.bairro);
   }
-
   if (filters.preco_min !== undefined) {
     conditions.push('s.valor_min >= ?');
     values.push(filters.preco_min);
   }
-
   if (filters.preco_max !== undefined) {
     conditions.push('s.valor_min <= ?');
     values.push(filters.preco_max);
   }
-
   if (filters.q !== undefined) {
     const searchTerm = '%' + filters.q.replace(/[\\%_]/g, (character) => '\\' + character) + '%';
     conditions.push(
@@ -181,12 +152,7 @@ async function listPublic(filters) {
       ...mapService(row),
       media_avaliacao: row.media_avaliacao == null ? null : Number(row.media_avaliacao),
     })),
-    pagination: {
-      page,
-      limit,
-      total,
-      total_pages: totalPages,
-    },
+    pagination: { page, limit, total, total_pages: totalPages },
   };
 }
 
@@ -197,7 +163,6 @@ async function listMine(userId) {
      ORDER BY s.criado_em DESC, s.id DESC`,
     [userId],
   );
-
   return rows.map(mapService);
 }
 
@@ -207,17 +172,10 @@ async function createForProfile(profileId, data) {
        (perfil_id, categoria_id, telefone_id, nome, descricao, valor_min, bairro, cidade)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [
-      profileId,
-      data.categoria_id,
-      data.telefone_id ?? null,
-      data.nome,
-      data.descricao ?? null,
-      data.valor_min ?? null,
-      data.bairro ?? null,
-      data.cidade,
+      profileId, data.categoria_id, data.telefone_id ?? null, data.nome,
+      data.descricao ?? null, data.valor_min ?? null, data.bairro ?? null, data.cidade,
     ],
   );
-
   return findById(result.insertId);
 }
 
@@ -228,7 +186,6 @@ async function findOwnedById(userId, serviceId) {
      LIMIT 1`,
     [userId, serviceId],
   );
-
   return mapService(rows[0]);
 }
 
@@ -261,7 +218,6 @@ async function updateOwned(userId, serviceId, fields) {
      WHERE s.id = ? AND p.usuario_id = ? AND s.status <> 'removido'`,
     values,
   );
-
   return findOwnedById(userId, serviceId);
 }
 
@@ -273,7 +229,6 @@ async function removeOwned(userId, serviceId) {
      WHERE s.id = ? AND p.usuario_id = ? AND s.status <> 'removido'`,
     [serviceId, userId],
   );
-
   return result.affectedRows > 0;
 }
 
@@ -284,7 +239,6 @@ async function findById(serviceId) {
      LIMIT 1`,
     [serviceId],
   );
-
   return mapService(rows[0]);
 }
 
