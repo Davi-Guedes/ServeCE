@@ -227,8 +227,9 @@ async function confirmConclusion(userId, contractId, wasAttended) {
     }
 
     if (contract.status === 'atendido' || contract.status === 'nao_atendido') {
-      if (contract.status === 'nao_atendido' && wasAttended) {
-        throw new AppError(409, 'Esta contratação já foi marcada como não atendida.');
+      const requestedStatus = wasAttended ? 'atendido' : 'nao_atendido';
+      if (contract.status !== requestedStatus) {
+        throw new AppError(409, 'Esta contratação já foi finalizada com o status "' + contract.status + '".');
       }
 
       await connection.commit();
