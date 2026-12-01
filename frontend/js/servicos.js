@@ -5,6 +5,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const empty = byId('emptyState');
   const search = byId('searchInput');
   const city = byId('cityFilter');
+  const neighborhood = byId('neighborhoodFilter');
+  const minimumPrice = byId('minimumPriceFilter');
+  const maximumPrice = byId('maximumPriceFilter');
   const sort = byId('sortSelect');
   const pills = byId('categoryPills');
   const modal = byId('serviceModal');
@@ -78,6 +81,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     if (search.value.trim()) query.set('q', search.value.trim());
     if (city.value) query.set('cidade', city.value);
+    if (neighborhood.value.trim()) query.set('bairro', neighborhood.value.trim());
+    if (minimumPrice.value !== '') query.set('preco_min', minimumPrice.value);
+    if (maximumPrice.value !== '') query.set('preco_max', maximumPrice.value);
     if (category) query.set('categoria_id', category);
 
     grid.replaceChildren();
@@ -111,6 +117,17 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function applyFilters() {
     currentPage = 1;
+
+    const minPrice = minimumPrice.value === '' ? null : Number(minimumPrice.value);
+    const maxPrice = maximumPrice.value === '' ? null : Number(maximumPrice.value);
+    if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) {
+      grid.replaceChildren();
+      empty.classList.add('hidden');
+      pagination.classList.add('hidden');
+      count.textContent = 'O preço máximo deve ser maior ou igual ao preço mínimo.';
+      return;
+    }
+
     loadServices();
   }
 
@@ -123,7 +140,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   function clear() {
-    search.value = city.value = '';
+    search.value = city.value = neighborhood.value = '';
+    minimumPrice.value = maximumPrice.value = '';
     sort.value = 'recentes';
     selectCategory(pills.firstElementChild);
     applyFilters();
@@ -146,6 +164,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   byId('clearFiltersBtn').onclick = byId('resetEmptyBtn').onclick = clear;
   search.addEventListener('input', applyFilters);
   city.addEventListener('change', applyFilters);
+  neighborhood.addEventListener('input', applyFilters);
+  minimumPrice.addEventListener('change', applyFilters);
+  maximumPrice.addEventListener('change', applyFilters);
   sort.addEventListener('change', applyFilters);
   byId('closeModalBtn').onclick = () => modal.classList.add('hidden');
   modal.onclick = (event) => { if (event.target === modal) modal.classList.add('hidden'); };
