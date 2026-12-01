@@ -59,7 +59,7 @@ const positiveQueryInteger = (maximum, label, defaultValue) =>
     .refine(Number.isSafeInteger, `${label} inválido.`)
     .refine((value) => value <= maximum, `${label} excede o limite permitido.`)
     .optional()
-    .default(String(defaultValue));
+    .default(defaultValue);
 
 const serviceSearchSchema = z
   .object({
