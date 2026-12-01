@@ -54,12 +54,12 @@ const updateServiceSchema = z
 const positiveQueryInteger = (maximum, label, defaultValue) =>
   z
     .string()
-    .regex(/^[1-9]\\d*$/, `${label} deve ser um inteiro positivo.`)
+    .regex(/^[1-9]\d*$/, `${label} deve ser um inteiro positivo.`)
     .transform(Number)
     .refine(Number.isSafeInteger, `${label} inválido.`)
     .refine((value) => value <= maximum, `${label} excede o limite permitido.`)
     .optional()
-    .default(defaultValue);
+    .default(String(defaultValue));
 
 const serviceSearchSchema = z
   .object({
