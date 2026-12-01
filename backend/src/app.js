@@ -5,6 +5,8 @@ const authRoutes = require('./auth/auth.routes');
 const usersRoutes = require('./users/users.routes');
 const adminRoutes = require('./admin/admin.routes');
 const profilesRoutes = require('./profiles/profiles.routes');
+const categoriesRoutes = require('./categories/categories.routes');
+const servicesRoutes = require('./services/services.routes');
 const errorHandler = require('./common/middlewares/error-handler');
 const notFound = require('./common/middlewares/not-found');
 
@@ -28,6 +30,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/profiles', profilesRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/categories', categoriesRoutes);
+app.use('/api/services', servicesRoutes);
 app.use(notFound);
 app.use(errorHandler);
 

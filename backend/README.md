@@ -126,6 +126,44 @@ Somente perfis ativos são públicos; apenas serviços ativos aparecem. A reputa
 
 Para a integração web, configure `FRONTEND_ORIGIN` em `.env` com a origem exata do servidor frontend. Como a autenticação usa cookie, as chamadas do navegador devem incluir credenciais (por exemplo, `fetch(url, { credentials: 'include' })`).
 
+## Serviços e categorias
+
+Rotas disponíveis:
+
+| Método | Rota | Acesso | Descrição |
+| --- | --- | --- | --- |
+| `GET` | `/api/categories` | Público | Lista categorias ativas para os formulários |
+| `GET` | `/api/services` | Público | Busca serviços ativos por texto, categoria, cidade ou bairro |
+| `GET` | `/api/services/me` | Autenticado | Lista serviços próprios, exceto os removidos |
+| `POST` | `/api/services` | Autenticado | Cadastra serviço associado a uma categoria ativa |
+| `PATCH` | `/api/services/:serviceId` | Autenticado | Edita dados, categoria ou estado (`ativo`/`pausado`) |
+| `DELETE` | `/api/services/:serviceId` | Autenticado | Remove o anúncio sem apagar o histórico de contratações |
+
+O cadastro exige `nome` e `categoria_id`; `descricao`, `valor_min`, `bairro`, `cidade` e `telefone_id` são opcionais. O valor pode ser `null` para indicar preço a combinar. A cidade assume `Sobral` quando omitida. O telefone selecionado precisa pertencer à conta autenticada.
+
+Um serviço só pode ser cadastrado por uma conta com perfil profissional ativo. Cada proprietário só pode editar, pausar, reativar ou remover seus próprios anúncios. A remoção é lógica (`status = removido`) para preservar contratações e avaliações existentes. A busca pública retorna somente serviços, categorias, perfis e contas ativos, com limite de 50 resultados por requisição.
+
+Exemplo de busca:
+
+```http
+GET /api/services?q=instalação&categoria_id=1&cidade=Sobral
+```
+
+Exemplo de cadastro:
+
+```json
+{
+  "nome": "Instalação de tomadas",
+  "categoria_id": 1,
+  "descricao": "Instalação residencial",
+  "valor_min": 80,
+  "bairro": "Centro",
+  "cidade": "Sobral"
+}
+```
+
+Para pausar ou reativar um anúncio, envie `PATCH /api/services/:serviceId` com `{"status":"pausado"}` ou `{"status":"ativo"}`. O `DELETE` marca o anúncio como removido; ele deixa de aparecer na busca e no perfil público, mas suas contratações e avaliações são preservadas.
+
 ## Uso no código
 
 Importe `pool` de `src/config/database.js` para executar consultas com `mysql2/promise`. Use placeholders `?` para valores recebidos externamente e sempre aguarde as consultas com `await`.
