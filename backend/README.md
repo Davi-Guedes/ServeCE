@@ -188,6 +188,34 @@ Exemplo de cadastro:
 
 Para pausar ou reativar um anúncio, envie `PATCH /api/services/:serviceId` com `{"status":"pausado"}` ou `{"status":"ativo"}`. O `DELETE` marca o anúncio como removido; ele deixa de aparecer na busca e no perfil público, mas suas contratações e avaliações são preservadas.
 
+## Contratações e liberação de contato
+
+| Método | Rota | Acesso | Descrição |
+| --- | --- | --- | --- |
+| `POST` | `/api/contracts` | Autenticado | Registra uma solicitação de contratação e libera o telefone do prestador |
+
+Envie `{ "service_id": 34 }` no corpo da requisição. O identificador do cliente é obtido exclusivamente da sessão autenticada; o cliente não pode informar outro `usuario_id` nem um telefone de destino.
+
+A API verifica se o serviço, perfil profissional, categoria e conta do prestador continuam ativos, impede a contratação do próprio anúncio e exige que exista telefone válido do prestador. A criação é feita em transação. Se já existir uma contratação com status `contatado` para o mesmo cliente e serviço, a API reutiliza esse registro em vez de criar outro.
+
+Somente após o commit a resposta contém o telefone do prestador, junto com o identificador e o estado da contratação. As rotas públicas de catálogo e perfil não retornam números de telefone. A interface solicita confirmação explícita, chama a rota autenticada e só então apresenta o link de WhatsApp.
+
+Exemplo de resposta:
+
+```json
+{
+  "contract": {
+    "id": 51,
+    "service_id": 34,
+    "status": "contatado",
+    "telefone": "88999990000",
+    "ja_existente": false
+  }
+}
+```
+
+A resposta usa `401` quando não há sessão válida, `404` quando o serviço não existe e `409` quando o serviço não pode ser contratado, o usuário tenta contratar o próprio anúncio ou o prestador não tem telefone cadastrado.
+
 ## Uso no código
 
 Importe `pool` de `src/config/database.js` para executar consultas com `mysql2/promise`. Use placeholders `?` para valores recebidos externamente e sempre aguarde as consultas com `await`.
