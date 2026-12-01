@@ -99,6 +99,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderAccount();
     renderProfile();
     await loadMyServices();
+    await loadContractLists();
     grid.classList.remove('hidden');
     message.textContent = '';
   } catch (error) {
