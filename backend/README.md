@@ -216,6 +216,12 @@ Exemplo de resposta:
 
 A resposta usa `401` quando não há sessão válida, `404` quando o serviço não existe e `409` quando o serviço não pode ser contratado, o usuário tenta contratar o próprio anúncio ou o prestador não tem telefone cadastrado.
 
+### Histórico de contratações do cliente
+
+A rota autenticada `GET /api/contracts/me` retorna o histórico de contratações da conta da sessão, incluindo serviço, categoria, perfil profissional, localização, data, status e confirmações de cliente e prestador. A consulta é restrita ao usuário autenticado no próprio SQL (`ct.usuario_id = ?`) e ordenada da mais recente para a mais antiga. Nenhum telefone é incluído nessa resposta.
+
+Na aba **Minhas Contratações** do painel, o cliente pode pesquisar por serviço, profissional, categoria ou localização e filtrar por status (`contatado`, `atendido` e `nao_atendido`). Os indicadores mostram o total e a distribuição por status. A busca e os filtros são aplicados aos dados do histórico retornados pela API, sem alterar os registros.
+
 ## Acompanhamento e confirmação de atendimento
 
 | Método | Rota | Acesso | Descrição |
