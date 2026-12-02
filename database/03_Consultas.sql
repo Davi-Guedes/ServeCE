@@ -134,3 +134,19 @@ WHERE s.id = @servico_id
   AND c.ativa = TRUE
   AND p.status = 'ativo'
   AND u.ativo = TRUE;
+
+  -- 6. Disponibilidade pública por perfil profissional.
+SET @perfil_id = 1;
+
+SELECT
+    p.nome_perfil AS profissional,
+    d.dia_semana,
+    d.hora_inicio,
+    d.hora_fim
+FROM disponibilidades_profissionais AS d
+JOIN perfis_profissionais AS p ON p.id = d.perfil_id
+JOIN usuarios AS u ON u.id = p.usuario_id
+WHERE p.id = @perfil_id
+  AND p.status = 'ativo'
+  AND u.ativo = TRUE
+ORDER BY d.dia_semana, d.hora_inicio;
