@@ -46,6 +46,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     byId('sidebarUserEmail').textContent = byId('accEmailInput').value = user.email;
     byId('accPhoneInput').value = user.telefone || '';
     byId('accPhoneInput').required = !!user.telefone;
+    byId('adminDashboardLink').classList.toggle('hidden', user.role !== 'admin');
   }
 
   function renderProfile() {

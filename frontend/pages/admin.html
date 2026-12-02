@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#11007A" />
+  <title>Administração — ServeCE</title>
+  <link rel="icon" type="image/png" href="../assets/icon.png" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/painel.css" />
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body class="dashboard-body admin-body">
+  <header class="navbar-wrapper">
+    <nav class="navbar admin-navbar" aria-label="Navegação principal">
+      <a href="../index.html" class="brand-logo" aria-label="ServeCE Início">
+        <img src="../assets/ServeCE colorido.png" alt="ServeCE" class="navbar-logo-img" />
+      </a>
+      <span class="admin-nav-label">Painel administrativo</span>
+      <div class="nav-actions">
+        <a href="../index.html" class="btn-nav-login">Ver site</a>
+        <button type="button" id="adminLogout" class="btn-nav-register">Sair</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="admin-main">
+    <p id="adminStatus" class="admin-global-status" role="status" aria-live="polite">Validando acesso administrativo…</p>
+    <a href="login.html" id="adminLoginAgain" class="btn-panel-primary hidden">Entrar novamente</a>
+
+    <div id="adminApp" class="hidden">
+      <header class="admin-page-heading">
+        <div>
+          <span class="panel-tag">Gestão ServeCE</span>
+          <h1>Painel de administração</h1>
+          <p>Gerencie categorias, contas e anúncios em um só lugar.</p>
+        </div>
+        <button type="button" id="refreshAdmin" class="admin-secondary-button">Atualizar dados</button>
+      </header>
+
+      <div class="admin-layout">
+        <aside class="admin-sidebar">
+          <div class="admin-sidebar-heading">
+            <span class="admin-sidebar-mark" aria-hidden="true">S</span>
+            <div><strong id="adminName">Administrador</strong><span>Área restrita</span></div>
+          </div>
+          <nav class="admin-tabs" aria-label="Seções administrativas">
+            <button type="button" class="admin-tab active" data-section="overview" aria-current="page">
+              <span aria-hidden="true">◈</span> Visão geral
+            </button>
+            <button type="button" class="admin-tab" data-section="categories">
+              <span aria-hidden="true">▦</span> Categorias
+            </button>
+            <button type="button" class="admin-tab" data-section="users">
+              <span aria-hidden="true">◎</span> Usuários
+            </button>
+            <button type="button" class="admin-tab" data-section="services">
+              <span aria-hidden="true">◇</span> Anúncios
+            </button>
+          </nav>
+          <p class="admin-sidebar-note">Ações administrativas são aplicadas diretamente aos dados do ServeCE.</p>
+        </aside>
+
+        <div class="admin-workspace">
+          <section class="admin-section" id="section-overview" aria-labelledby="overviewTitle">
+            <div class="admin-section-heading">
+              <div><span class="admin-eyebrow">Resumo do sistema</span><h2 id="overviewTitle">Visão geral</h2></div>
+              <span class="admin-live-indicator"><i></i> Dados atuais</span>
+            </div>
+            <p class="admin-section-status" id="metricsStatus" role="status">Carregando indicadores…</p>
+            <div class="admin-metrics-grid" id="metricsGrid"></div>
+          </section>
+
+          <section class="admin-section hidden" id="section-categories" aria-labelledby="categoriesTitle">
+            <div class="admin-section-heading">
+              <div><span class="admin-eyebrow">Organização do catálogo</span><h2 id="categoriesTitle">Categorias</h2></div>
+            </div>
+            <p class="admin-section-description">Categorias desativadas e seus anúncios associados deixam de aparecer no catálogo público. É possível reativá-las depois.</p>
+            <form id="categoryForm" class="admin-create-form">
+              <label for="newCategoryName">Nova categoria</label>
+              <div class="admin-create-row">
+                <input id="newCategoryName" name="nome" type="text" maxlength="80" placeholder="Ex.: Jardinagem" required />
+                <button type="submit" class="admin-primary-button">Adicionar categoria</button>
+              </div>
+            </form>
+            <p id="categoriesStatus" class="admin-section-status" role="status"></p>
+            <div id="categoriesList" class="admin-cards-list"></div>
+          </section>
+
+          <section class="admin-section hidden" id="section-users" aria-labelledby="usersTitle">
+            <div class="admin-section-heading">
+              <div><span class="admin-eyebrow">Contas da plataforma</span><h2 id="usersTitle">Usuários</h2></div>
+            </div>
+            <div class="admin-filters">
+              <label class="admin-search-field" for="userSearch">
+                <span>Buscar por nome ou e-mail</span>
+                <input id="userSearch" type="search" maxlength="120" placeholder="Digite para buscar" />
+              </label>
+              <label class="admin-select-field" for="userStatusFilter">
+                <span>Situação</span>
+                <select id="userStatusFilter">
+                  <option value="todos">Todas</option>
+                  <option value="ativo">Ativos</option>
+                  <option value="bloqueado">Bloqueados</option>
+                </select>
+              </label>
+            </div>
+            <p id="usersStatus" class="admin-section-status" role="status"></p>
+            <div id="usersList" class="admin-cards-list"></div>
+            <nav id="usersPagination" class="admin-pagination hidden" aria-label="Paginação de usuários">
+              <button type="button" data-page="previous">Anterior</button>
+              <span></span>
+              <button type="button" data-page="next">Próxima</button>
+            </nav>
+          </section>
+
+          <section class="admin-section hidden" id="section-services" aria-labelledby="servicesTitle">
+            <div class="admin-section-heading">
+              <div><span class="admin-eyebrow">Qualidade do catálogo</span><h2 id="servicesTitle">Moderação de anúncios</h2></div>
+            </div>
+            <div class="admin-filters">
+              <label class="admin-search-field" for="serviceSearch">
+                <span>Buscar anúncio, profissional ou categoria</span>
+                <input id="serviceSearch" type="search" maxlength="120" placeholder="Digite para buscar" />
+              </label>
+              <label class="admin-select-field" for="serviceStatusFilter">
+                <span>Situação</span>
+                <select id="serviceStatusFilter">
+                  <option value="todos">Todas</option>
+                  <option value="ativo">Ativos</option>
+                  <option value="pausado">Pausados</option>
+                  <option value="removido">Removidos</option>
+                </select>
+              </label>
+            </div>
+            <p id="servicesStatus" class="admin-section-status" role="status"></p>
+            <div id="servicesList" class="admin-cards-list"></div>
+            <nav id="servicesPagination" class="admin-pagination hidden" aria-label="Paginação de anúncios">
+              <button type="button" data-page="previous">Anterior</button>
+              <span></span>
+              <button type="button" data-page="next">Próxima</button>
+            </nav>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="categoryDialog" class="admin-dialog" aria-labelledby="categoryDialogTitle">
+    <form id="editCategoryForm" method="dialog">
+      <button type="button" class="admin-dialog-close" id="closeCategoryDialog" aria-label="Fechar">&times;</button>
+      <span class="admin-eyebrow">Editar categoria</span>
+      <h2 id="categoryDialogTitle">Atualizar categoria</h2>
+      <label for="editCategoryName">Nome</label>
+      <input id="editCategoryName" type="text" maxlength="80" required />
+      <label class="admin-checkbox-label"><input id="editCategoryActive" type="checkbox" /> Categoria ativa</label>
+      <p class="admin-dialog-status" id="categoryDialogStatus" role="status"></p>
+      <div class="admin-dialog-actions">
+        <button type="button" class="admin-secondary-button" id="cancelCategoryEdit">Cancelar</button>
+        <button type="submit" class="admin-primary-button" id="saveCategoryEdit">Salvar alterações</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../js/api.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>

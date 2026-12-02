@@ -50,6 +50,7 @@ test('busca textual procura no nome e na descrição e preserva os filtros da p�
     assert.deepEqual(call.values.slice(0, 4), Array(4).fill('%instalação%'));
   }
 
+  assert.match(calls[1].sql, /a\.moderacao IN \('publicada', 'comentario_oculto'\)/);
   assert.deepEqual(calls[1].values, ['%instalação%', '%instalação%', '%instalação%', '%instalação%', 5, 5]);
   assert.equal(result.services[0].nome, 'Instalação de tomadas');
   assert.deepEqual(result.pagination, {
