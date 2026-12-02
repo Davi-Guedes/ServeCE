@@ -153,7 +153,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     top.className = 'item-card-top';
     const date = document.createElement('span');
     date.className = 'item-date';
-    date.textContent = new Date(contract.data).toLocaleDateString('pt-BR');
+    const contractDate = new Date(contract.data);
+    date.textContent = Number.isNaN(contractDate.getTime())
+      ? 'Data indisponível'
+      : contractDate.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
     const badge = document.createElement('span');
     badge.className = 'status-pill status-' + contract.status;
     badge.textContent = contractStatusLabel(contract.status);
@@ -226,29 +229,50 @@ document.addEventListener('DOMContentLoaded', async () => {
     return card;
   }
 
+  let clientContractHistory = [];
+
+  function renderClientContractHistory() {
+    const query = byId('contractHistorySearch').value.trim().toLocaleLowerCase('pt-BR');
+    const status = byId('contractHistoryStatus').value;
+    const filtered = clientContractHistory.filter((contract) => {
+      const matchesStatus = status === 'todos' || contract.status === status;
+      const searchable = [
+        contract.service_nome, contract.perfil_nome, contract.prestador_nome,
+        contract.categoria_nome, contract.cidade, contract.bairro,
+      ].filter(Boolean).join(' ').toLocaleLowerCase('pt-BR');
+      return matchesStatus && searchable.includes(query);
+    });
+    byId('historyTotal').textContent = clientContractHistory.length;
+    byId('historyPending').textContent = clientContractHistory.filter((item) => item.status === 'contatado').length;
+    byId('historyAttended').textContent = clientContractHistory.filter((item) => item.status === 'atendido').length;
+    byId('historyNotAttended').textContent = clientContractHistory.filter((item) => item.status === 'nao_atendido').length;
+    const list = byId('clientContractsList');
+    list.replaceChildren();
+    for (const contract of filtered) list.append(renderContractCard(contract, 'client'));
+    const messageEl = byId('contractHistoryMessage');
+    if (!clientContractHistory.length) messageEl.textContent = 'Você ainda não possui contratações registradas.';
+    else if (!filtered.length) messageEl.textContent = 'Nenhuma contratação corresponde aos filtros informados.';
+    else messageEl.textContent = 'Exibindo ' + filtered.length + ' de ' + clientContractHistory.length + ' contratação(ões), da mais recente para a mais antiga.';
+  }
+
   async function loadContractLists() {
     let mine;
     let received;
     try {
-      [mine, received] = await Promise.all([
-        api('/contracts/me'),
-        api('/contracts/received'),
-      ]);
+      [mine, received] = await Promise.all([api('/contracts/me'), api('/contracts/received')]);
     } catch (error) {
       if (error.status === 401) report(error);
       else {
-        byId('clientContractsList').textContent = 'Não foi possível carregar suas contratações: ' + error.message;
+        byId('contractHistoryMessage').textContent = 'Não foi possível carregar seu histórico: ' + error.message;
         byId('providerOrdersList').textContent = 'Não foi possível carregar os pedidos: ' + error.message;
       }
       return;
     }
-    const clientList = byId('clientContractsList');
+    clientContractHistory = mine.contracts;
+    renderClientContractHistory();
     const providerList = byId('providerOrdersList');
-    clientList.replaceChildren();
     providerList.replaceChildren();
-    for (const contract of mine.contracts) clientList.append(renderContractCard(contract, 'client'));
     for (const contract of received.contracts) providerList.append(renderContractCard(contract, 'provider'));
-    if (!mine.contracts.length) clientList.textContent = 'Você ainda não possui contratações.';
     if (!received.contracts.length) providerList.textContent = 'Você ainda não recebeu pedidos de contratação.';
   }
 
@@ -273,6 +297,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     byId('nomePerfilInput').focus();
   };
   byId('retrySession').onclick = () => location.reload();
+  byId('contractHistorySearch').addEventListener('input', renderClientContractHistory);
+  byId('contractHistoryStatus').addEventListener('change', renderClientContractHistory);
+  byId('clearContractHistoryFilters').addEventListener('click', () => {
+    byId('contractHistorySearch').value = '';
+    byId('contractHistoryStatus').value = 'todos';
+    renderClientContractHistory();
+  });
   action(byId('retryProfile'), 'click', loadProfile);
   action(byId('retryServices'), 'click', loadMyServices);
 
