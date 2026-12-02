@@ -686,3 +686,12 @@
     border-radius: 20px;
   }
 }
+
+
+.services-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); }
+.service-card, .modal-card { overflow-wrap: anywhere; }
+.results-toolbar, .card-provider-row, .modal-price-row { flex-wrap: wrap; }
+@media (max-width: 560px) {
+  .catalog-main { padding-inline: 16px; }
+  .pagination-button, .cat-pill, .btn-view-profile, .btn-hire-service { min-height: 44px; }
+}

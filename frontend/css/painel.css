@@ -636,6 +636,13 @@
 .dashboard-main [role="status"]:not(:empty) { margin-bottom: 12px; }
 .dashboard-main button:disabled, #newServiceModal button:disabled { opacity: .55; cursor: not-allowed; }
 
+@media (max-width: 560px) {
+  .dashboard-main { padding: 90px 14px 50px; }
+  .dashboard-grid, .panel-form-grid, .two-col-inputs { grid-template-columns: minmax(0, 1fr); }
+  .dashboard-sidebar, .white-box-card, .item-card { padding: 18px; }
+  .panel-form-grid input, .panel-form-grid select { min-width: 0; }
+  .btn-action-sm { min-height: 44px; }
+}
 
 /* Histórico de contratações do cliente */
 .contract-history-filters {

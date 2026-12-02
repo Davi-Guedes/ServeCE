@@ -6,7 +6,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
   const baseAngles = [-14, 12, 18, -10, 14, -12, -16, 10];
 
-  if (!isTouchDevice && floatingItems.length > 0) {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!isTouchDevice && floatingItems.length > 0 && !reducedMotion.matches) {
     let mouseX = 0;
     let mouseY = 0;
     let currentX = 0;
@@ -18,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function animateParallax() {
+      if (reducedMotion.matches) return;
       currentX += (mouseX - currentX) * 0.08;
       currentY += (mouseY - currentY) * 0.08;
 

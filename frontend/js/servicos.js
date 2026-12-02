@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let category = '';
   let pending;
   let selectedService = null;
+  let detailsVersion = 0;
 
   function rating(value) {
     return value == null ? 'Sem avaliações' : '★ ' + value.toFixed(1);
@@ -34,6 +35,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function openDetails(service) {
     selectedService = service;
+    detailsVersion++;
     byId('modalCategory').textContent = service.categoria.nome;
     byId('modalTitle').textContent = service.nome;
     byId('modalProvider').textContent = service.perfil.nome_perfil + ' • ' + service.cidade;
@@ -46,13 +48,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     contact.classList.add('hidden');
     contact.removeAttribute('href');
     hireMessage.textContent = 'Ao confirmar, a solicitação será registrada e o telefone do prestador ficará disponível para contato.';
-    modal.classList.remove('hidden');
+    modal.showModal();
   }
 
   async function hireSelectedService() {
     if (!selectedService || hireButton.disabled) return;
     if (!confirm('Deseja confirmar a contratação deste serviço? O telefone do prestador será liberado após o registro.')) return;
 
+    const version = detailsVersion;
     hireButton.disabled = true;
     hireMessage.textContent = 'Registrando sua solicitação...';
     try {
@@ -60,6 +63,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         method: 'POST',
         body: { service_id: selectedService.id },
       });
+      if (!modal.open || version !== detailsVersion) return;
       const url = contactLink(contract.telefone);
       if (!url) throw new Error('A contratação foi registrada, mas o prestador não possui telefone disponível.');
       contact.href = url;
@@ -70,6 +74,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ? 'Você já tinha uma solicitação para este serviço. O contato foi liberado novamente.'
         : 'Contratação registrada! O telefone do prestador foi liberado.';
     } catch (error) {
+      if (!modal.open || version !== detailsVersion) return;
       hireMessage.textContent = error.status === 401
         ? 'Entre na sua conta para contratar este serviço.'
         : error.message;
@@ -202,8 +207,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   maximumPrice.addEventListener('change', applyFilters);
   sort.addEventListener('change', applyFilters);
   hireButton.addEventListener('click', hireSelectedService);
-  byId('closeModalBtn').onclick = () => modal.classList.add('hidden');
-  modal.onclick = (event) => { if (event.target === modal) modal.classList.add('hidden'); };
+  byId('closeModalBtn').onclick = () => modal.close();
+  modal.onclick = (event) => { if (event.target === modal) modal.close(); };
 
   const initial = params.get('categoria');
   try {
