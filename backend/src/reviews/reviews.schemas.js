@@ -1,0 +1,16 @@
+const { z } = require('zod');
+
+const createReviewSchema = z
+  .object({
+    contract_id: z.number().int().positive().safe(),
+    nota: z.number().int().min(1).max(5),
+    comentario: z
+      .string()
+      .trim()
+      .max(2000, 'O comentário deve ter no máximo 2000 caracteres.')
+      .optional()
+      .transform((value) => value || null),
+  })
+  .strict();
+
+module.exports = { createReviewSchema };
