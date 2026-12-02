@@ -192,36 +192,58 @@ document.addEventListener('DOMContentLoaded', async () => {
       const status = document.createElement('p');
       status.className = 'item-sub';
       status.setAttribute('role', 'status');
-      const actions = document.createElement('div');
-      actions.className = 'btn-group-inline';
-      const yes = document.createElement('button');
-      yes.type = 'button';
-      yes.className = 'btn-action-sm btn-mint';
-      yes.textContent = 'Sim, fui atendido';
-      const no = document.createElement('button');
-      no.type = 'button';
-      no.className = 'btn-action-sm btn-danger-soft';
-      no.textContent = 'Não fui atendido';
-      const respond = (wasAttended, button) => action(button, 'click', async () => {
-        const question = wasAttended
-          ? 'Confirma que o serviço foi realizado? Essa confirmação será registrada e aguardará a outra parte.'
-          : 'Confirma que o serviço NÃO foi realizado? A contratação será marcada como não atendida.';
-        if (!confirm(question)) return;
-        const result = await api('/contracts/' + contract.id + '/confirmation', {
-          method: 'PATCH',
-          body: { foi_atendido: wasAttended },
+      const currentUserConfirmed = role === 'client'
+        ? contract.cliente_confirmou
+        : contract.prestador_confirmou;
+
+      if (currentUserConfirmed) {
+        status.textContent = 'Sua confirmação foi registrada. Aguardando a outra parte.';
+        card.append(status);
+      } else {
+        const actions = document.createElement('div');
+        actions.className = 'btn-group-inline';
+        const confirmationCopy = role === 'client'
+          ? {
+            yesLabel: 'Sim, fui atendido',
+            noLabel: 'Não fui atendido',
+            yesQuestion: 'Confirma que você foi atendido? Essa confirmação será registrada e aguardará a outra parte.',
+            noQuestion: 'Confirma que você NÃO foi atendido? A contratação será marcada como não atendida.',
+          }
+          : {
+            yesLabel: 'Sim, realizei o serviço',
+            noLabel: 'Não realizei o serviço',
+            yesQuestion: 'Confirma que você realizou o serviço? Essa confirmação será registrada e aguardará a outra parte.',
+            noQuestion: 'Confirma que você NÃO realizou o serviço? A contratação será marcada como não atendida.',
+          };
+        const yes = document.createElement('button');
+        yes.type = 'button';
+        yes.className = 'btn-action-sm btn-mint';
+        yes.textContent = confirmationCopy.yesLabel;
+        const no = document.createElement('button');
+        no.type = 'button';
+        no.className = 'btn-action-sm btn-danger-soft';
+        no.textContent = confirmationCopy.noLabel;
+        const respond = (wasAttended, button) => action(button, 'click', async () => {
+          const question = wasAttended
+            ? confirmationCopy.yesQuestion
+            : confirmationCopy.noQuestion;
+          if (!confirm(question)) return;
+          const result = await api('/contracts/' + contract.id + '/confirmation', {
+            method: 'PATCH',
+            body: { foi_atendido: wasAttended },
+          });
+          status.textContent = result.contract.status === 'atendido'
+            ? 'As duas partes confirmaram. Contratação marcada como atendida.'
+            : result.contract.status === 'nao_atendido'
+              ? 'Contratação marcada como não atendida.'
+              : 'Sua confirmação foi registrada. Aguardando a outra parte.';
+          await loadContractLists();
         });
-        status.textContent = result.contract.status === 'atendido'
-          ? 'As duas partes confirmaram. Contratação marcada como atendida.'
-          : result.contract.status === 'nao_atendido'
-            ? 'Contratação marcada como não atendida.'
-            : 'Sua confirmação foi registrada. Aguardando a outra parte.';
-        await loadContractLists();
-      });
-      respond(true, yes);
-      respond(false, no);
-      actions.append(yes, no);
-      card.append(status, actions);
+        respond(true, yes);
+        respond(false, no);
+        actions.append(yes, no);
+        card.append(status, actions);
+      }
     } else if (contract.status === 'atendido') {
       const note = document.createElement('p');
       note.className = 'item-sub';
@@ -236,10 +258,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (role === 'client' && contract.status === 'atendido') {
       const reviewArea = document.createElement('section');
       reviewArea.className = 'contract-review-area';
+      const reviewSuccessMessage = 'Obrigado por compartilhar sua experiência! Sua avaliação foi enviada.';
       if (contract.avaliada) {
         const reviewed = document.createElement('p');
         reviewed.className = 'item-sub review-done';
-        reviewed.textContent = '✓ Você já avaliou esta contratação.';
+        reviewed.setAttribute('role', 'status');
+        reviewed.textContent = '✓ ' + reviewSuccessMessage;
         reviewArea.append(reviewed);
       } else {
         const heading = document.createElement('h4');
@@ -283,8 +307,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                 comentario: comment.value.trim() || null,
               },
             });
-            feedback.textContent = 'Avaliação enviada com sucesso.';
-            await loadContractLists();
+            contract.avaliada = true;
+            const reviewed = document.createElement('p');
+            reviewed.className = 'item-sub review-done';
+            reviewed.setAttribute('role', 'status');
+            reviewed.textContent = '✓ ' + reviewSuccessMessage;
+            reviewArea.replaceChildren(reviewed);
           } catch (error) {
             feedback.textContent = error.message;
             submit.disabled = false;

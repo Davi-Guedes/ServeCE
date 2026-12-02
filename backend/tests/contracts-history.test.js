@@ -25,6 +25,7 @@ test('client history returns only the authenticated client contracts, newest fir
     status: 'atendido',
     cliente_confirmou_em: new Date(),
     prestador_confirmou_em: new Date(),
+    review_id: null,
   }];
   let capturedSql;
   let capturedValues;
@@ -48,7 +49,23 @@ test('client history returns only the authenticated client contracts, newest fir
   assert.equal(result[0].status, 'atendido');
   assert.equal(result[0].cliente_confirmou, true);
   assert.equal(result[0].prestador_confirmou, true);
+  assert.equal(result[0].avaliada, false);
   assert.equal(Object.hasOwn(result[0], 'telefone'), false);
+});
+
+test('client history marks a contract as evaluated when a review exists', async (t) => {
+  t.mock.method(pool, 'execute', async () => [[{
+    id: '15',
+    service_id: '8',
+    status: 'atendido',
+    cliente_confirmou_em: null,
+    prestador_confirmou_em: null,
+    review_id: '91',
+  }]]);
+
+  const result = await contractsRepository.listForClient(27);
+
+  assert.equal(result[0].avaliada, true);
 });
 
 test('client history returns an empty array when the user has no contracts', async (t) => {

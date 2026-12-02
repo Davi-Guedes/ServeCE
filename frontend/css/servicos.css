@@ -553,15 +553,20 @@
 }
 
 .btn-confirm-request {
+  display: block;
+  width: 100%;
   margin-top: 8px;
   background-color: #0BFFB2;
   color: #11007A;
   border: none;
   font-size: 1rem;
   font-weight: 800;
+  line-height: 1.35;
   padding: 15px;
   border-radius: 999px;
   cursor: pointer;
+  text-align: center;
+  text-decoration: none;
   transition: background-color 0.2s ease, transform 0.15s ease;
 }
 

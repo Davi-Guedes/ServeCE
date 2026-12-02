@@ -606,10 +606,26 @@
 }
 
 .sidebar-label {
-  margin: 12px 16px 0;
-  font-size: .78rem;
-  font-weight: 700;
-  color: #475569;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 16px 4px;
+  color: #64748B;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.sidebar-label:first-child {
+  margin-top: 4px;
+}
+
+.sidebar-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #CBD5E1;
 }
 
 .service-counts {
