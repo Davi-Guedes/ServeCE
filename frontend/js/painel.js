@@ -226,6 +226,67 @@ document.addEventListener('DOMContentLoaded', async () => {
       note.textContent = 'Uma das partes informou que não foi atendida.';
       card.append(note);
     }
+    if (role === 'client' && contract.status === 'atendido') {
+      const reviewArea = document.createElement('section');
+      reviewArea.className = 'contract-review-area';
+      if (contract.avaliada) {
+        const reviewed = document.createElement('p');
+        reviewed.className = 'item-sub review-done';
+        reviewed.textContent = '✓ Você já avaliou esta contratação.';
+        reviewArea.append(reviewed);
+      } else {
+        const heading = document.createElement('h4');
+        heading.textContent = 'Como foi o atendimento?';
+        const form = document.createElement('form');
+        form.className = 'contract-review-form';
+        const ratingLabel = document.createElement('label');
+        ratingLabel.textContent = 'Sua nota';
+        const rating = document.createElement('select');
+        rating.required = true;
+        rating.setAttribute('aria-label', 'Nota de 1 a 5');
+        rating.append(new Option('Selecione uma nota', ''));
+        for (let score = 5; score >= 1; score -= 1) {
+          rating.add(new Option('★'.repeat(score) + ' (' + score + '/5)', String(score)));
+        }
+        const commentLabel = document.createElement('label');
+        commentLabel.textContent = 'Comentário (opcional)';
+        const comment = document.createElement('textarea');
+        comment.maxLength = 2000;
+        comment.rows = 3;
+        comment.placeholder = 'Conte como foi sua experiência...';
+        const feedback = document.createElement('p');
+        feedback.className = 'item-sub';
+        feedback.setAttribute('role', 'status');
+        const submit = document.createElement('button');
+        submit.type = 'submit';
+        submit.className = 'btn-action-sm btn-mint';
+        submit.textContent = 'Enviar avaliação';
+        form.append(ratingLabel, rating, commentLabel, comment, feedback, submit);
+        form.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          if (!rating.value || submit.disabled) return;
+          submit.disabled = true;
+          feedback.textContent = 'Enviando avaliação...';
+          try {
+            await api('/reviews', {
+              method: 'POST',
+              body: {
+                contract_id: contract.id,
+                nota: Number(rating.value),
+                comentario: comment.value.trim() || null,
+              },
+            });
+            feedback.textContent = 'Avaliação enviada com sucesso.';
+            await loadContractLists();
+          } catch (error) {
+            feedback.textContent = error.message;
+            submit.disabled = false;
+          }
+        });
+        reviewArea.append(heading, form);
+      }
+      card.append(reviewArea);
+    }
     return card;
   }
 
