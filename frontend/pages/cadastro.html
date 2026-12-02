@@ -6,6 +6,7 @@
   <title>Criar Conta — ServeCE</title>
   <link rel="icon" type="image/png" href="../assets/icon.png" />
   <link rel="stylesheet" href="../css/auth.css" />
+  <link rel="stylesheet" href="../css/ui.css" />
 </head>
 <body>
   <main class="auth-page-wrapper">
@@ -52,7 +53,7 @@
               <input
                 type="text"
                 id="regNome"
-                name="nome"
+                name="nome" maxlength="100"
                 placeholder="Nome completo"
                 required
                 autocomplete="name"
@@ -64,7 +65,7 @@
               <input
                 type="email"
                 id="regEmail"
-                name="email"
+                name="email" maxlength="150"
                 placeholder="E-mail"
                 required
                 autocomplete="email"
@@ -95,9 +96,10 @@
               </div>
             </label>
 
+
             <label class="checkbox-label terms-check">
               <input type="checkbox" id="acceptTerms" required checked />
-              <span>Concordo com os <a href="#termos">Termos de Uso</a> e a <a href="#privacidade">Política de Privacidade</a>.</span>
+              <span>Concordo com os Termos de Uso e a Política de Privacidade. Os documentos ainda não estão disponíveis para consulta.</span>
             </label>
 
             <button type="submit" class="btn-auth-submit" id="registerSubmitBtn">
@@ -109,6 +111,8 @@
     </div>
   </main>
 
+  <div id="pageFeedback" class="hidden" role="status"></div>
+  <script src="../js/ui.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/auth.js"></script>
 </body>

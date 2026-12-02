@@ -6,8 +6,37 @@
   <title>ServeCE</title>
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/ui.css" />
 </head>
 <body>
+  <!-- Navbar Flutuante em Pílula Branca -->
+  <header class="navbar-wrapper">
+    <nav class="navbar">
+      <a href="index.html" class="brand-logo" aria-label="ServeCE Início">
+        <img src="assets/ServeCE colorido.png" alt="ServeCE" class="navbar-logo-img" />
+      </a>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Abrir menu" aria-controls="navigationMenu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="navigation-menu" id="navigationMenu">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html" class="active">Início</a></li>
+          <li><a href="pages/servicos.html">Explorar Serviços</a></li>
+          <li><a href="#categorias">Categorias</a></li>
+          <li><a href="#como-funciona">Como Funciona</a></li>
+        </ul>
+
+        <div class="nav-actions" id="navActions">
+          <a href="pages/login.html" class="btn-nav-login">Entrar</a>
+          <a href="pages/cadastro.html" class="btn-nav-register">Criar Conta</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
   <!-- SEÇÃO 1: HERO -->
   <section class="hero">
     <div class="hero-watermark" aria-hidden="true">
@@ -40,33 +69,6 @@
         <img src="assets/pedreiro.png" alt="" />
       </div>
     </div>
-
-    <!-- Navbar Flutuante em Pílula Branca -->
-    <header class="navbar-wrapper">
-      <nav class="navbar">
-        <a href="index.html" class="brand-logo" aria-label="ServeCE Início">
-          <img src="assets/ServeCE colorido.png" alt="ServeCE" class="navbar-logo-img" />
-        </a>
-
-        <ul class="nav-links" id="navLinks">
-          <li><a href="index.html" class="active">Início</a></li>
-          <li><a href="pages/servicos.html">Explorar Serviços</a></li>
-          <li><a href="#categorias">Categorias</a></li>
-          <li><a href="#como-funciona">Como Funciona</a></li>
-        </ul>
-
-        <div class="nav-actions" id="navActions">
-          <a href="pages/login.html" class="btn-nav-login">Entrar</a>
-          <a href="pages/cadastro.html" class="btn-nav-register">Criar Conta</a>
-        </div>
-
-        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-      </nav>
-    </header>
 
     <!-- Conteúdo Principal da Hero -->
     <main class="hero-content">
@@ -109,7 +111,7 @@
         <h2 class="reveal-words" data-animate-words>
           Os melhores profissionais disponíveis na sua região
         </h2>
-        <a href="pages/servicos.html" class="btn-showcase-cta">Quero contratar alguém</a>
+        <a href="pages/servicos.html" class="btn-showcase-cta">Encontrar um profissional</a>
       </div>
     </div>
   </section>
@@ -133,7 +135,7 @@
             <input
               type="text"
               name="busca"
-              id="quickSearchInput"
+              id="quickSearchInput" aria-label="Buscar serviços" maxlength="120"
               placeholder="O que você precisa resolver hoje? Ex: Eletricista, faxina, corte..."
               autocomplete="off"
             />
@@ -254,7 +256,7 @@
             <img src="assets/servico1.png" alt="Explore os serviços" />
           </div>
           <h3>Explore os serviços</h3>
-          <p>Busque por especialidade ou cidade no Ceará e encontre profissionais verificados perto de você.</p>
+          <p>Busque por especialidade ou cidade no Ceará e encontre profissionais perto de você.</p>
         </article>
 
         <article class="fan-card tone-emerald-2">
@@ -280,8 +282,8 @@
           <div class="fan-illustration">
             <img src="assets/icon.png" alt="Avalie o atendimento" />
           </div>
-          <h3>Avalie o serviço</h3>
-          <p>Após a conclusão, deixe sua nota e ajude outros moradores a contratarem com segurança.</p>
+          <h3>Consulte as avaliações</h3>
+          <p>Consulte as avaliações disponíveis no perfil do profissional.</p>
         </article>
       </div>
 
@@ -310,8 +312,8 @@
           <div class="fan-illustration">
             <img src="assets/servico3.png" alt="Receba solicitações" />
           </div>
-          <h3>Receba pedidos</h3>
-          <p>Acompanhe os clientes interessados no seu painel e combine o atendimento sem intermediários.</p>
+          <h3>Atualize seu contato</h3>
+          <p>Mantenha seu telefone de contato atualizado em Minha Conta.</p>
         </article>
 
         <article class="fan-card tone-emerald-4">
@@ -319,8 +321,8 @@
           <div class="fan-illustration">
             <img src="assets/icon.png" alt="Conquiste reputação" />
           </div>
-          <h3>Ganhe destaque</h3>
-          <p>Acumule avaliações 5 estrelas e apareça no topo das recomendações da sua cidade.</p>
+          <h3>Consulte seu perfil</h3>
+          <p>Veja como seu perfil e seus anúncios aparecem para os clientes.</p>
         </article>
       </div>
 
@@ -342,16 +344,11 @@
           <p>Sobral &amp; Serra da Ibiapaba - Ceará, Brasil • Conectando clientes e profissionais</p>
         </div>
       </div>
-
-      <nav class="footer-links" aria-label="Links institucionais">
-        <a href="#termos">Termos e condições de uso</a>
-        <a href="#conduta">Código de conduta</a>
-        <a href="#privacidade">Privacidade</a>
-        <a href="#seguranca">Dicas de segurança</a>
-      </nav>
     </div>
   </footer>
 
+  <div id="pageFeedback" class="hidden" role="status"></div>
+  <script src="js/ui.js"></script>
   <script src="js/api.js"></script>
   <script src="js/script.js"></script>
 </body>
