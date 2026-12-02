@@ -85,3 +85,29 @@ JOIN servicos AS s ON s.id = ct.servico_id
 LEFT JOIN avaliacoes AS a ON a.contratacao_id = ct.id
 WHERE ct.usuario_id = @cliente_id
 ORDER BY ct.data DESC, ct.id DESC;
+
+-- 4. Confirmações pendentes por usuário.
+SET @usuario_id = 4;
+
+SELECT
+    ct.id AS contratacao_id,
+    s.nome AS servico,
+    p.nome_perfil AS prestador,
+    CASE
+        WHEN ct.conclusao_confirmada_cliente_em IS NULL
+         AND ct.conclusao_confirmada_prestador_em IS NULL
+            THEN 'cliente_e_prestador'
+        WHEN ct.conclusao_confirmada_cliente_em IS NULL
+            THEN 'cliente'
+        ELSE 'prestador'
+    END AS falta_confirmar
+FROM contratacoes AS ct
+JOIN servicos AS s ON s.id = ct.servico_id
+JOIN perfis_profissionais AS p ON p.id = s.perfil_id
+WHERE (ct.usuario_id = @usuario_id OR p.usuario_id = @usuario_id)
+  AND ct.status = 'contatado'
+  AND (
+      ct.conclusao_confirmada_cliente_em IS NULL
+      OR ct.conclusao_confirmada_prestador_em IS NULL
+  )
+ORDER BY ct.data DESC, ct.id DESC;
