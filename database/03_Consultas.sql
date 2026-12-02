@@ -45,3 +45,20 @@ ORDER BY
     reputacao.media_avaliacoes DESC,
     p.id ASC,
     s.id ASC;
+
+    -- 2. Estatísticas de contratações por perfil profissional.
+-- Inclui avaliações ocultas na contagem de registros do histórico.
+SELECT
+    p.id AS perfil_id,
+    p.nome_perfil AS profissional,
+    COUNT(ct.id) AS total_contratacoes,
+    COUNT(CASE WHEN ct.status = 'contatado' THEN 1 END) AS pendentes,
+    COUNT(CASE WHEN ct.status = 'atendido' THEN 1 END) AS atendidas,
+    COUNT(CASE WHEN ct.status = 'nao_atendido' THEN 1 END) AS nao_atendidas,
+    COUNT(a.id) AS avaliacoes_registradas
+FROM perfis_profissionais AS p
+LEFT JOIN servicos AS s ON s.perfil_id = p.id
+LEFT JOIN contratacoes AS ct ON ct.servico_id = s.id
+LEFT JOIN avaliacoes AS a ON a.contratacao_id = ct.id
+GROUP BY p.id, p.nome_perfil
+ORDER BY p.id;
