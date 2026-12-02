@@ -253,3 +253,10 @@ A aba **Minhas Contratações** exibe o formulário de avaliação após a concl
 ## Uso no código
 
 Importe `pool` de `src/config/database.js` para executar consultas com `mysql2/promise`. Use placeholders `?` para valores recebidos externamente e sempre aguarde as consultas com `await`.
+
+
+### Reputação pública (média das notas)
+
+A reputação de cada perfil profissional é calculada com a média aritmética das notas das avaliações vinculadas às contratações dos serviços daquele perfil. A API retorna a média arredondada para uma casa decimal e a quantidade de avaliações consideradas; quando não existem avaliações públicas, a média é `null` e a quantidade é `0`. O catálogo utiliza a mesma regra para exibir a nota e ordenar os serviços por avaliação.
+
+Avaliações com moderação `publicada` ou `comentario_oculto` contam para a média. No segundo caso, a nota permanece pública, mas o comentário não é exibido. Avaliações com moderação `oculta` são excluídas tanto da média quanto da listagem pública. Assim, o total exibido corresponde exatamente às notas consideradas no cálculo.
