@@ -188,6 +188,50 @@ Exemplo de cadastro:
 
 Para pausar ou reativar um anúncio, envie `PATCH /api/services/:serviceId` com `{"status":"pausado"}` ou `{"status":"ativo"}`. O `DELETE` marca o anúncio como removido; ele deixa de aparecer na busca e no perfil público, mas suas contratações e avaliações são preservadas.
 
+## Contratações e liberação de contato
+
+| Método | Rota | Acesso | Descrição |
+| --- | --- | --- | --- |
+| `POST` | `/api/contracts` | Autenticado | Registra uma solicitação de contratação e libera o telefone do prestador |
+
+Envie `{ "service_id": 34 }` no corpo da requisição. O identificador do cliente é obtido exclusivamente da sessão autenticada; o cliente não pode informar outro `usuario_id` nem um telefone de destino.
+
+A API verifica se o serviço, perfil profissional, categoria e conta do prestador continuam ativos, impede a contratação do próprio anúncio e exige que exista telefone válido do prestador. A criação é feita em transação. Se já existir uma contratação com status `contatado` para o mesmo cliente e serviço, a API reutiliza esse registro em vez de criar outro.
+
+Somente após o commit a resposta contém o telefone do prestador, junto com o identificador e o estado da contratação. As rotas públicas de catálogo e perfil não retornam números de telefone. A interface solicita confirmação explícita, chama a rota autenticada e só então apresenta o link de WhatsApp.
+
+Exemplo de resposta:
+
+```json
+{
+  "contract": {
+    "id": 51,
+    "service_id": 34,
+    "status": "contatado",
+    "telefone": "88999990000",
+    "ja_existente": false
+  }
+}
+```
+
+A resposta usa `401` quando não há sessão válida, `404` quando o serviço não existe e `409` quando o serviço não pode ser contratado, o usuário tenta contratar o próprio anúncio ou o prestador não tem telefone cadastrado.
+
+## Acompanhamento e confirmação de atendimento
+
+| Método | Rota | Acesso | Descrição |
+| --- | --- | --- | --- |
+| `GET` | `/api/contracts/me` | Autenticado | Lista as contratações feitas pelo cliente autenticado |
+| `GET` | `/api/contracts/received` | Autenticado | Lista os pedidos recebidos pelo prestador autenticado |
+| `PATCH` | `/api/contracts/:contractId/confirmation` | Autenticado | Registra se o participante foi atendido |
+
+A listagem de cliente e a listagem de prestador são separadas e sempre filtradas pelo usuário da sessão. A API não aceita um ID de usuário enviado pelo navegador para determinar a titularidade.
+
+Para confirmar, envie `{ "foi_atendido": true }` ou `{ "foi_atendido": false }`. O backend identifica se o usuário autenticado é o cliente ou o prestador daquela contratação. Usuários que não participam da contratação recebem `404`, sem revelar dados de pedidos alheios.
+
+Quando a resposta é positiva, a API registra somente a confirmação da parte que respondeu. A contratação permanece `contatado` enquanto faltar a confirmação da outra parte. O trigger `trg_contratacoes_concluir_com_confirmacoes` atualiza automaticamente o status para `atendido` quando ambas as confirmações estiverem registradas. Quando qualquer parte responde negativamente, o status passa para `nao_atendido`. Uma contratação marcada como `nao_atendido` não pode ser reaberta por uma confirmação positiva.
+
+A confirmação é executada dentro de uma transação com bloqueio da linha da contratação, para evitar que respostas simultâneas sobrescrevam umas às outras. O painel mostra as contratações do cliente e os pedidos do prestador, o estado de cada confirmação e as ações correspondentes. A avaliação continua condicionada ao status `atendido` e à confirmação das duas partes.
+
 ## Uso no código
 
 Importe `pool` de `src/config/database.js` para executar consultas com `mysql2/promise`. Use placeholders `?` para valores recebidos externamente e sempre aguarde as consultas com `await`.

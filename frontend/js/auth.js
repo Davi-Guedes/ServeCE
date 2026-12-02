@@ -31,7 +31,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const { user } = await api(register ? '/auth/register' : '/auth/login', { method: 'POST', body });
       if (user?.id) queueSuccess(register ? 'register' : 'login');
       if (!user?.id) throw new Error('O servidor não confirmou a autenticação.');
-      location.assign(provider?.checked ? 'painel.html#tab-meus-servicos' : 'servicos.html');
+      const redirect = new URLSearchParams(location.search).get('redirect');
+      const safeRedirect = redirect && redirect.startsWith('/') && !redirect.startsWith('//')
+        ? redirect
+        : 'servicos.html';
+      location.assign(provider?.checked ? 'painel.html#tab-meus-servicos' : safeRedirect);
     } catch (error) {
       feedback(error.message, 'error', message);
       submit.disabled = false;

@@ -15,6 +15,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const previousPageButton = byId('previousPageBtn');
   const nextPageButton = byId('nextPageBtn');
   const paginationInfo = byId('paginationInfo');
+  const hireButton = byId('hireServiceButton');
+  const contact = byId('contactService');
+  const hireMessage = byId('hireMessage');
   const params = new URLSearchParams(location.search);
   search.value = params.get('busca') || '';
 
@@ -23,25 +26,65 @@ document.addEventListener('DOMContentLoaded', async () => {
   const pageSize = 12;
   let category = '';
   let pending;
+  let selectedService = null;
+  let detailsVersion = 0;
 
   function rating(value) {
     return value == null ? 'Sem avaliações' : '★ ' + value.toFixed(1);
   }
 
   function openDetails(service) {
+    selectedService = service;
+    detailsVersion++;
     byId('modalCategory').textContent = service.categoria.nome;
     byId('modalTitle').textContent = service.nome;
     byId('modalProvider').textContent = service.perfil.nome_perfil + ' • ' + service.cidade;
     byId('modalDescription').textContent = service.descricao || '';
     byId('modalPrice').textContent = servicePrice(service.valor_min);
     byId('modalRating').textContent = rating(service.media_avaliacao);
-    const url = contactLink(service.telefone);
-    const contact = byId('contactService');
-    contact.classList.toggle('hidden', !url);
-    byId('noServicePhone').classList.toggle('hidden', !!url);
-    if (url) contact.href = url;
-    else contact.removeAttribute('href');
-    modal.classList.remove('hidden');
+    hireButton.disabled = false;
+    hireButton.classList.remove('hidden');
+    hireButton.textContent = 'Confirmar contratação e liberar telefone';
+    contact.classList.add('hidden');
+    contact.removeAttribute('href');
+    hireMessage.textContent = 'Ao confirmar, a solicitação será registrada e o telefone do prestador ficará disponível para contato.';
+    modal.showModal();
+  }
+
+  async function hireSelectedService() {
+    if (!selectedService || hireButton.disabled) return;
+    if (!confirm('Deseja confirmar a contratação deste serviço? O telefone do prestador será liberado após o registro.')) return;
+
+    const version = detailsVersion;
+    hireButton.disabled = true;
+    hireMessage.textContent = 'Registrando sua solicitação...';
+    try {
+      const { contract } = await api('/contracts', {
+        method: 'POST',
+        body: { service_id: selectedService.id },
+      });
+      if (!modal.open || version !== detailsVersion) return;
+      const url = contactLink(contract.telefone);
+      if (!url) throw new Error('A contratação foi registrada, mas o prestador não possui telefone disponível.');
+      contact.href = url;
+      contact.classList.remove('hidden');
+      contact.textContent = 'Conversar com o prestador no WhatsApp';
+      hireButton.classList.add('hidden');
+      hireMessage.textContent = contract.ja_existente
+        ? 'Você já tinha uma solicitação para este serviço. O contato foi liberado novamente.'
+        : 'Contratação registrada! O telefone do prestador foi liberado.';
+    } catch (error) {
+      if (!modal.open || version !== detailsVersion) return;
+      hireMessage.textContent = error.status === 401
+        ? 'Entre na sua conta para contratar este serviço.'
+        : error.message;
+      if (error.status === 401) {
+        const returnTo = location.pathname + location.search;
+        location.assign('login.html?redirect=' + encodeURIComponent(returnTo));
+        return;
+      }
+      hireButton.disabled = false;
+    }
   }
 
   function card(service) {
@@ -55,10 +98,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     field('.provider-profile-link span').textContent = service.cidade;
     field('.card-price strong').textContent = servicePrice(service.valor_min);
     node.querySelectorAll('a').forEach((link) => { link.href = 'perfil.html?id=' + service.perfil.id; });
-    field('button').addEventListener('click', () => {
-      openDetails(service);
-      modal.showModal();
-    });
+    field('button').addEventListener('click', () => openDetails(service));
     return node;
   }
 
@@ -67,7 +107,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const hasMultiplePages = data.total_pages > 1;
     pagination.classList.toggle('hidden', !hasMultiplePages);
     if (!hasMultiplePages) return;
-
     paginationInfo.textContent = 'Página ' + data.page + ' de ' + data.total_pages;
     previousPageButton.disabled = data.page <= 1;
     nextPageButton.disabled = data.page >= data.total_pages;
@@ -97,11 +136,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     try {
       const { services, pagination: pageData } = await api('/services?' + query, { signal: request.signal });
       if (request.signal.aborted) return;
-
       grid.replaceChildren(...services.map(card));
-      count.textContent = pageData.total === 1
-        ? '1 serviço encontrado'
-        : pageData.total + ' serviços encontrados';
+      count.textContent = pageData.total === 1 ? '1 serviço encontrado' : pageData.total + ' serviços encontrados';
       empty.classList.toggle('hidden', pageData.total > 0);
       renderPagination(pageData);
     } catch (error) {
@@ -120,7 +156,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function applyFilters() {
     currentPage = 1;
-
     const minPrice = minimumPrice.value === '' ? null : Number(minimumPrice.value);
     const maxPrice = maximumPrice.value === '' ? null : Number(maximumPrice.value);
     if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) {
@@ -132,7 +167,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       count.textContent = 'O preço máximo deve ser maior ou igual ao preço mínimo.';
       return;
     }
-
     loadServices();
   }
 
@@ -159,7 +193,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   });
-
   nextPageButton.addEventListener('click', () => {
     currentPage += 1;
     loadServices();
@@ -173,7 +206,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   minimumPrice.addEventListener('change', applyFilters);
   maximumPrice.addEventListener('change', applyFilters);
   sort.addEventListener('change', applyFilters);
-  byId('closeModalBtn').onclick = () => modal.classList.add('hidden');
+  hireButton.addEventListener('click', hireSelectedService);
+  byId('closeModalBtn').onclick = () => modal.close();
   modal.onclick = (event) => { if (event.target === modal) modal.close(); };
 
   const initial = params.get('categoria');
@@ -192,7 +226,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     message.textContent = 'Categorias indisponíveis. ' + error.message;
     pills.append(message);
   }
-
   if (initial && !category && !search.value) search.value = initial;
   loadServices();
 });

@@ -175,9 +175,7 @@
   <!-- Modal Rápido de Detalhes / Solicitação -->
   <dialog class="ui-dialog" id="serviceModal" aria-labelledby="modalTitle">
     <div class="modal-card">
-      <form method="dialog">
-        <button type="submit" class="modal-close" id="closeModalBtn" aria-label="Fechar detalhes">&times;</button>
-      </form>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="Fechar detalhes">&times;</button>
       <span class="modal-category-tag" id="modalCategory">Categoria</span>
       <h2 id="modalTitle">Título do Serviço</h2>
       <p class="modal-provider" id="modalProvider">Prestador • Cidade</p>
@@ -191,8 +189,9 @@
         <span class="modal-rating" id="modalRating">★ 5.0</span>
       </div>
 
-      <a id="contactService" class="btn-confirm-request" target="_blank" rel="noopener">Conversar no WhatsApp</a>
-      <span id="noServicePhone">Telefone indisponível.</span>
+      <p id="hireMessage" role="status">Ao confirmar, a solicitação será registrada e o telefone do prestador ficará disponível para contato.</p>
+      <button type="button" id="hireServiceButton" class="btn-confirm-request">Confirmar contratação e liberar telefone</button>
+      <a id="contactService" class="btn-confirm-request hidden" target="_blank" rel="noopener">Conversar com o prestador no WhatsApp</a>
     </div>
   </dialog>
 
