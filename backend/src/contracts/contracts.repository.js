@@ -20,6 +20,7 @@ function mapContract(row) {
     status: row.status,
     cliente_confirmou: row.cliente_confirmou_em !== null,
     prestador_confirmou: row.prestador_confirmou_em !== null,
+    avaliada: row.review_id !== null && row.review_id !== undefined,
   };
 }
 

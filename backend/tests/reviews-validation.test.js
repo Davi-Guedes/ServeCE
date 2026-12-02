@@ -15,12 +15,15 @@ test('review accepts a contract id and integer score from one to five', () => {
   assert.equal(result.data.comentario, 'Excelente atendimento.');
 });
 
-test('review accepts an omitted or blank optional comment', () => {
+test('review accepts an omitted, null or blank optional comment', () => {
   const omitted = createReviewSchema.safeParse({ contract_id: 12, nota: 4 });
+  const nullComment = createReviewSchema.safeParse({ contract_id: 12, nota: 4, comentario: null });
   const blank = createReviewSchema.safeParse({ contract_id: 12, nota: 4, comentario: '   ' });
 
   assert.equal(omitted.success, true);
   assert.equal(omitted.data.comentario, null);
+  assert.equal(nullComment.success, true);
+  assert.equal(nullComment.data.comentario, null);
   assert.equal(blank.success, true);
   assert.equal(blank.data.comentario, null);
 });

@@ -8,6 +8,7 @@ const createReviewSchema = z
       .string()
       .trim()
       .max(2000, 'O comentário deve ter no máximo 2000 caracteres.')
+      .nullable()
       .optional()
       .transform((value) => value || null),
   })
