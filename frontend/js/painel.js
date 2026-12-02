@@ -429,6 +429,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   async function openServiceForm(service = null) {
     if (saving || modal.open) return;
+    if (!service && !user.telefone) {
+      feedback('Cadastre seu telefone principal com DDD na aba Minha Conta antes de publicar um serviço.', 'warning');
+      location.hash = 'tab-conta';
+      showTab();
+      byId('accPhoneInput').focus();
+      return;
+    }
+
     editing = service;
     form.reset();
     select.replaceChildren();

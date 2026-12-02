@@ -28,6 +28,8 @@ test('public profile includes comment-hidden ratings while hiding their comments
 
   assert.equal(result.reputation.media, 5);
   assert.equal(result.reputation.total_avaliacoes, 1);
+  assert.ok(calls[1].includes('t_service.id = s.telefone_id'));
+  assert.ok(calls[1].includes('t_primary.principal = TRUE'));
   assert.match(calls[2], /a\.moderacao IN \('publicada', 'comentario_oculto'\)/);
   assert.match(calls[3], /a\.moderacao IN \('publicada', 'comentario_oculto'\)/);
 });

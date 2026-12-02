@@ -53,9 +53,11 @@ test('public service listing applies the same filters to count and page queries'
   assert.ok(calls[0].sql.includes('s.cidade = ?'));
   assert.ok(calls[0].sql.includes('s.bairro = ?'));
   assert.ok(calls[0].sql.includes('s.nome LIKE ?'));
+  assert.ok(calls[0].sql.includes('t_primary.principal = TRUE'));
   assert.deepEqual(calls[0].values, filterValues);
 
   assert.ok(calls[1].sql.includes('ORDER BY s.valor_min IS NULL, s.valor_min ASC'));
+  assert.ok(calls[1].sql.includes('t_primary.principal = TRUE'));
   assert.ok(calls[1].sql.includes('LIMIT ? OFFSET ?'));
   assert.deepEqual(calls[1].values, [...filterValues, 5, 5]);
 

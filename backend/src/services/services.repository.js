@@ -71,12 +71,63 @@ async function phoneBelongsToOwner(phoneId, userId) {
   return rows.length > 0;
 }
 
+async function hasPrimaryPhone(userId) {
+  const [rows] = await pool.execute(
+    `SELECT id
+     FROM telefones
+     WHERE usuario_id = ? AND principal = TRUE
+     LIMIT 1`,
+    [userId],
+  );
+  return rows.length > 0;
+}
+
+async function hasContactPhoneForService(userId, serviceId) {
+  const [rows] = await pool.execute(
+    `SELECT s.id
+     FROM servicos s
+     INNER JOIN perfis_profissionais p ON p.id = s.perfil_id
+     WHERE s.id = ? AND p.usuario_id = ?
+       AND (
+         EXISTS (
+           SELECT 1
+           FROM telefones t_service
+           WHERE t_service.id = s.telefone_id
+             AND t_service.usuario_id = p.usuario_id
+         )
+         OR EXISTS (
+           SELECT 1
+           FROM telefones t_primary
+           WHERE t_primary.usuario_id = p.usuario_id
+             AND t_primary.principal = TRUE
+         )
+       )
+     LIMIT 1`,
+    [serviceId, userId],
+  );
+  return rows.length > 0;
+}
+
 async function listPublic(filters) {
   const conditions = [
     "s.status = 'ativo'",
     "p.status = 'ativo'",
     'u.ativo = TRUE',
     'c.ativa = TRUE',
+    `(
+      EXISTS (
+        SELECT 1
+        FROM telefones t_service
+        WHERE t_service.id = s.telefone_id
+          AND t_service.usuario_id = p.usuario_id
+      )
+      OR EXISTS (
+        SELECT 1
+        FROM telefones t_primary
+        WHERE t_primary.usuario_id = p.usuario_id
+          AND t_primary.principal = TRUE
+      )
+    )`,
   ];
   const values = [];
 
@@ -250,6 +301,8 @@ module.exports = {
   findById,
   findOwnedById,
   findProfileByOwnerId,
+  hasContactPhoneForService,
+  hasPrimaryPhone,
   isActiveCategory,
   listMine,
   listPublic,
