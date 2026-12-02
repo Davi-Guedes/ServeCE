@@ -188,6 +188,24 @@ Exemplo de cadastro:
 
 Para pausar ou reativar um anúncio, envie `PATCH /api/services/:serviceId` com `{"status":"pausado"}` ou `{"status":"ativo"}`. O `DELETE` marca o anúncio como removido; ele deixa de aparecer na busca e no perfil público, mas suas contratações e avaliações são preservadas.
 
+## Administração
+
+O painel administrativo fica em `/pages/admin.html`. Todas as rotas abaixo exigem sessão válida e o papel administrativo consultado no banco; não basta ocultar a página no navegador. Contas administrativas não podem ser bloqueadas por este painel e um administrador não pode bloquear a própria conta.
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `GET` | `/api/admin/metrics` | Retorna contagens de usuários, categorias, serviços e avaliações publicadas, além da média das avaliações publicadas |
+| `GET` | `/api/admin/categories` | Lista categorias ativas e inativas |
+| `POST` | `/api/admin/categories` | Cria categoria (`{ "nome": "Eletricista" }`) |
+| `PATCH` | `/api/admin/categories/:categoryId` | Renomeia ou ativa/desativa categoria |
+| `DELETE` | `/api/admin/categories/:categoryId` | Desativa a categoria sem apagar vínculos |
+| `GET` | `/api/admin/users` | Lista usuários paginados; aceita `q`, `status`, `page` e `limit` |
+| `PATCH` | `/api/admin/users/:userId/status` | Bloqueia/desbloqueia conta (`{ "ativo": false }`) |
+| `GET` | `/api/admin/services` | Lista anúncios paginados; aceita `q`, `status`, `page` e `limit` |
+| `PATCH` | `/api/admin/services/:serviceId/status` | Modera anúncio (`ativo`, `pausado` ou `removido`) |
+
+Desativar uma categoria preserva a categoria e seus serviços vinculados; serviços associados a categorias inativas deixam de aparecer no catálogo público até a reativação. Remover anúncio é uma mudança lógica de estado, preservando o histórico de contratações. O bloqueio de usuário define `usuarios.ativo = FALSE`, invalidando o acesso autenticado subsequente.
+
 ## Uso no código
 
 Importe `pool` de `src/config/database.js` para executar consultas com `mysql2/promise`. Use placeholders `?` para valores recebidos externamente e sempre aguarde as consultas com `await`.

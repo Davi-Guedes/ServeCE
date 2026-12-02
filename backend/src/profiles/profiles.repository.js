@@ -125,7 +125,7 @@ async function findPublicProfile(profileId) {
      FROM avaliacoes a
      INNER JOIN contratacoes ct ON ct.id = a.contratacao_id
      INNER JOIN servicos s ON s.id = ct.servico_id
-     WHERE s.perfil_id = ?`,
+     WHERE s.perfil_id = ? AND a.moderacao = 'publicada'`,
     [profileId],
   );
 
@@ -134,7 +134,7 @@ async function findPublicProfile(profileId) {
      FROM avaliacoes a
      INNER JOIN contratacoes ct ON ct.id = a.contratacao_id
      INNER JOIN servicos s ON s.id = ct.servico_id
-     WHERE s.perfil_id = ?
+     WHERE s.perfil_id = ? AND a.moderacao = 'publicada'
      ORDER BY a.data DESC, a.id DESC
      LIMIT 10`,
     [profileId],

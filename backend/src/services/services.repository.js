@@ -168,6 +168,7 @@ async function listPublic(filters) {
        FROM avaliacoes a
        INNER JOIN contratacoes ct ON ct.id = a.contratacao_id
        INNER JOIN servicos sa ON sa.id = ct.servico_id
+       WHERE a.moderacao = 'publicada'
        GROUP BY sa.perfil_id
      ) reputacao ON reputacao.perfil_id = p.id
      WHERE ${whereSql}
