@@ -10,13 +10,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   function report(error) {
     if (error.status === 401) {
       grid.classList.add('hidden');
-      if (!user) return location.replace('login.html');
+      const login = byId('loginAgain');
+      login.href = 'login.html?redirect=' + encodeURIComponent(location.pathname + location.hash);
+      if (!user) return location.replace(login.href);
+      byId('navPublicProfileLink').classList.add('hidden');
       if (modal.open) modal.close();
-      message.textContent = 'Sua sessão expirou. Entre novamente para acessar o painel.';
-      byId('loginAgain').classList.remove('hidden');
-      byId('loginAgain').focus();
+      feedback('Sua sessão expirou. Entre novamente para acessar o painel.', 'warning', message);
+      login.classList.remove('hidden');
+      login.focus();
     } else {
-      message.textContent = error.message;
+      feedback(error.message, 'error');
     }
   }
 
@@ -31,17 +34,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         await operation();
       } catch (error) {
         report(error);
-        if (element.closest('#newServiceModal')) byId('serviceMessage').textContent = error.message;
       } finally {
         button.disabled = false;
       }
     });
   }
-
-  action(byId('logoutBtn'), 'click', async () => {
-    await api('/auth/logout', { method: 'POST' });
-    location.replace('../index.html');
-  });
 
   function renderAccount() {
     byId('sidebarAvatar').textContent = user.nome.split(/\s+/).slice(0, 2).map((n) => n[0]).join('').toUpperCase();
@@ -104,19 +101,28 @@ document.addEventListener('DOMContentLoaded', async () => {
       badge.textContent = active ? 'Ativo' : 'Pausado';
       badge.classList.add(active ? 'status-ativo' : 'status-pausado');
       const edit = row.querySelector('[data-edit]');
+      edit.dataset.edit = service.id;
       const toggle = row.querySelector('[data-toggle]');
       const remove = row.querySelector('[data-remove]');
       action(edit, 'click', () => openServiceForm(service));
       toggle.textContent = active ? 'Pausar anúncio' : 'Reativar anúncio';
       action(toggle, 'click', async () => {
         await api('/services/' + service.id, { method: 'PATCH', body: { status: active ? 'pausado' : 'ativo' } });
-        message.textContent = active ? 'Anúncio pausado.' : 'Anúncio reativado.';
+        feedback(active ? 'Anúncio pausado.' : 'Anúncio reativado.', 'success');
         await loadMyServices();
       });
       action(remove, 'click', async () => {
-        if (!confirm('Remover este anúncio?')) return;
+        const confirmed = await confirmAction({
+          title: 'Remover anúncio?',
+          description: '“' + service.nome + '” deixará de aparecer no catálogo. O histórico de contratações será preservado.',
+          accept: 'Remover anúncio',
+        });
+        if (!confirmed) {
+          requestAnimationFrame(() => remove.focus());
+          return;
+        }
         await api('/services/' + service.id, { method: 'DELETE' });
-        message.textContent = 'Anúncio removido.';
+        feedback('Anúncio removido.', 'success');
         await loadMyServices();
       });
       list.append(row);
@@ -140,6 +146,119 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     renderProfile();
   }
+
+  function contractStatusLabel(status) {
+    return status === 'atendido' ? 'Atendido'
+      : status === 'nao_atendido' ? 'Não atendido'
+        : 'Aguardando confirmação';
+  }
+
+  function renderContractCard(contract, role) {
+    const card = document.createElement('article');
+    card.className = 'item-card';
+    const top = document.createElement('div');
+    top.className = 'item-card-top';
+    const date = document.createElement('span');
+    date.className = 'item-date';
+    date.textContent = new Date(contract.data).toLocaleDateString('pt-BR');
+    const badge = document.createElement('span');
+    badge.className = 'status-pill status-' + contract.status;
+    badge.textContent = contractStatusLabel(contract.status);
+    top.append(date, badge);
+
+    const title = document.createElement('h3');
+    title.textContent = contract.service_nome;
+    const detail = document.createElement('p');
+    detail.className = 'item-sub';
+    detail.textContent = role === 'client'
+      ? 'Prestador: ' + contract.perfil_nome + ' • ' + contract.cidade
+      : 'Cliente: ' + contract.cliente_nome + ' • ' + contract.cidade;
+
+    const tracker = document.createElement('div');
+    tracker.className = 'confirmation-tracker';
+    const clientStep = document.createElement('span');
+    clientStep.className = 'conf-step' + (contract.cliente_confirmou ? ' done' : '');
+    clientStep.textContent = (contract.cliente_confirmou ? '✓ ' : '○ ') + 'Cliente confirmou';
+    const providerStep = document.createElement('span');
+    providerStep.className = 'conf-step' + (contract.prestador_confirmou ? ' done' : '');
+    providerStep.textContent = (contract.prestador_confirmou ? '✓ ' : '○ ') + 'Prestador confirmou';
+    tracker.append(clientStep, providerStep);
+    card.append(top, title, detail, tracker);
+
+    if (contract.status === 'contatado') {
+      const status = document.createElement('p');
+      status.className = 'item-sub';
+      status.setAttribute('role', 'status');
+      const actions = document.createElement('div');
+      actions.className = 'btn-group-inline';
+      const yes = document.createElement('button');
+      yes.type = 'button';
+      yes.className = 'btn-action-sm btn-mint';
+      yes.textContent = 'Sim, fui atendido';
+      const no = document.createElement('button');
+      no.type = 'button';
+      no.className = 'btn-action-sm btn-danger-soft';
+      no.textContent = 'Não fui atendido';
+      const respond = (wasAttended, button) => action(button, 'click', async () => {
+        const question = wasAttended
+          ? 'Confirma que o serviço foi realizado? Essa confirmação será registrada e aguardará a outra parte.'
+          : 'Confirma que o serviço NÃO foi realizado? A contratação será marcada como não atendida.';
+        if (!confirm(question)) return;
+        const result = await api('/contracts/' + contract.id + '/confirmation', {
+          method: 'PATCH',
+          body: { foi_atendido: wasAttended },
+        });
+        status.textContent = result.contract.status === 'atendido'
+          ? 'As duas partes confirmaram. Contratação marcada como atendida.'
+          : result.contract.status === 'nao_atendido'
+            ? 'Contratação marcada como não atendida.'
+            : 'Sua confirmação foi registrada. Aguardando a outra parte.';
+        await loadContractLists();
+      });
+      respond(true, yes);
+      respond(false, no);
+      actions.append(yes, no);
+      card.append(status, actions);
+    } else if (contract.status === 'atendido') {
+      const note = document.createElement('p');
+      note.className = 'item-sub';
+      note.textContent = 'Atendimento confirmado pelas duas partes.';
+      card.append(note);
+    } else {
+      const note = document.createElement('p');
+      note.className = 'item-sub';
+      note.textContent = 'Uma das partes informou que não foi atendida.';
+      card.append(note);
+    }
+    return card;
+  }
+
+  async function loadContractLists() {
+    let mine;
+    let received;
+    try {
+      [mine, received] = await Promise.all([
+        api('/contracts/me'),
+        api('/contracts/received'),
+      ]);
+    } catch (error) {
+      if (error.status === 401) report(error);
+      else {
+        byId('clientContractsList').textContent = 'Não foi possível carregar suas contratações: ' + error.message;
+        byId('providerOrdersList').textContent = 'Não foi possível carregar os pedidos: ' + error.message;
+      }
+      return;
+    }
+    const clientList = byId('clientContractsList');
+    const providerList = byId('providerOrdersList');
+    clientList.replaceChildren();
+    providerList.replaceChildren();
+    for (const contract of mine.contracts) clientList.append(renderContractCard(contract, 'client'));
+    for (const contract of received.contracts) providerList.append(renderContractCard(contract, 'provider'));
+    if (!mine.contracts.length) clientList.textContent = 'Você ainda não possui contratações.';
+    if (!received.contracts.length) providerList.textContent = 'Você ainda não recebeu pedidos de contratação.';
+  }
+
 
   function showTab() {
     const tabs = document.querySelectorAll('.sidebar-tab');
@@ -169,7 +288,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (profile) body.status = value('statusPerfilSelect');
     ({ profile } = await api(profile ? '/profiles/me' : '/profiles', { method: profile ? 'PATCH' : 'POST', body }));
     renderProfile();
-    message.textContent = 'Perfil profissional salvo.';
+    feedback('Perfil profissional salvo.', 'success');
   });
   action(byId('accountForm'), 'submit', async () => {
     const body = { nome: value('accNomeInput'), email: value('accEmailInput') };
@@ -177,7 +296,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (phone && phone !== user.telefone) body.telefone = phone;
     ({ user } = await api('/users/me', { method: 'PATCH', body }));
     renderAccount();
-    message.textContent = 'Dados pessoais atualizados.';
+    feedback('Dados pessoais atualizados.', 'success');
   });
 
   const modal = byId('newServiceModal');
@@ -189,7 +308,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let saving = false;
 
   async function openServiceForm(service = null) {
-    if (modal.open) return;
+    if (saving || modal.open) return;
     editing = service;
     form.reset();
     select.replaceChildren();
@@ -201,11 +320,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     byId('serviceTitle').textContent = service ? 'Editar serviço' : 'Cadastrar serviço';
     saveButton.textContent = service ? 'Salvar alterações' : 'Publicar anúncio';
     byId('categoryHint').textContent = '';
-    byId('serviceMessage').textContent = 'Carregando categorias…';
+    feedback('Carregando categorias…', 'info', byId('serviceMessage'));
     saveButton.disabled = true;
     modal.showModal();
     byId('srvNome').focus();
     const request = new AbortController();
+    categoriesRequest?.abort();
     categoriesRequest = request;
     try {
       const { categories } = await api('/categories', { signal: request.signal });
@@ -217,11 +337,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
       select.value = service ? String(service.categoria.id) : '';
       saveButton.disabled = !service && !categories.length;
-      byId('serviceMessage').textContent = saveButton.disabled ? 'Nenhuma categoria ativa para publicar.' : '';
+      feedback(saveButton.disabled ? 'Nenhuma categoria ativa para publicar.' : '', 'warning', byId('serviceMessage'));
     } catch (error) {
       if (request.signal.aborted) return;
       if (error.status === 401) report(error);
-      byId('serviceMessage').textContent = error.message;
+      feedback(error.message, 'error', byId('serviceMessage'));
     }
   }
 
@@ -231,7 +351,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   byId('closeNewServiceModal').onclick = byId('cancelService').onclick = cancelService;
   modal.addEventListener('cancel', (event) => { if (saving) event.preventDefault(); });
-  modal.addEventListener('close', () => categoriesRequest?.abort());
+  modal.addEventListener('close', () => {
+    if (modal.open) return;
+    categoriesRequest?.abort();
+    if (grid.classList.contains('hidden')) return;
+    const trigger = editing && grid.querySelector('[data-edit="' + editing.id + '"]');
+    (trigger || byId('openNewServiceModalBtn')).focus();
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -243,7 +369,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       valor_min: price === '' ? null : Number(price),
     };
     if (!fields.nome || !fields.cidade) {
-      byId('serviceMessage').textContent = 'Informe o nome do serviço e a cidade.';
+      feedback('Informe o nome do serviço e a cidade.', 'error', byId('serviceMessage'));
       byId(fields.nome ? 'srvCidade' : 'srvNome').focus();
       return;
     }
@@ -253,23 +379,27 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (fields[field] === previous) delete fields[field];
       }
       if (!Object.keys(fields).length) {
-        byId('serviceMessage').textContent = 'Nenhuma alteração para salvar.';
+        feedback('Nenhuma alteração para salvar.', 'warning', byId('serviceMessage'));
         return;
       }
     }
     saving = true;
+    form.inert = true;
+    byId('closeNewServiceModal').disabled = true;
     saveButton.disabled = true;
-    byId('serviceMessage').textContent = 'Salvando anúncio…';
+    feedback('Salvando anúncio…', 'info', byId('serviceMessage'));
     try {
       await api(editing ? '/services/' + editing.id : '/services', { method: editing ? 'PATCH' : 'POST', body: fields });
-      modal.close();
-      message.textContent = editing ? 'Anúncio atualizado.' : 'Anúncio publicado.';
+      feedback(editing ? 'Anúncio atualizado.' : 'Anúncio publicado.', 'success');
       await loadMyServices();
+      modal.close();
     } catch (error) {
       if (error.status === 401 || !modal.open) report(error);
-      else byId('serviceMessage').textContent = error.message;
+      else feedback(error.message, 'error', byId('serviceMessage'));
     } finally {
       saving = false;
+      form.inert = false;
+      byId('closeNewServiceModal').disabled = false;
       saveButton.disabled = false;
     }
   });
@@ -284,5 +414,5 @@ document.addEventListener('DOMContentLoaded', async () => {
   showTab();
   message.textContent = '';
   grid.classList.remove('hidden');
-  await Promise.all([loadProfile(), loadMyServices()]);
+  await Promise.all([loadProfile(), loadMyServices(), loadContractLists()]);
 });

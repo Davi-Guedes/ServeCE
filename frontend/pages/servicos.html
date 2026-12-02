@@ -7,6 +7,7 @@
   <link rel="icon" type="image/png" href="../assets/icon.png" />
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/servicos.css" />
+  <link rel="stylesheet" href="../css/ui.css" />
 </head>
 <body class="catalog-body">
   <!-- Navbar Flutuante em Pílula -->
@@ -16,23 +17,24 @@
         <img src="../assets/ServeCE colorido.png" alt="ServeCE" class="navbar-logo-img" />
       </a>
 
-      <ul class="nav-links" id="navLinks">
-        <li><a href="../index.html">Início</a></li>
-        <li><a href="servicos.html" class="active">Explorar Serviços</a></li>
-        <li><a href="../index.html#categorias">Categorias</a></li>
-        <li><a href="../index.html#como-funciona">Como Funciona</a></li>
-      </ul>
-
-      <div class="nav-actions" id="navActions">
-        <a href="login.html" class="btn-nav-login">Entrar</a>
-        <a href="cadastro.html" class="btn-nav-register">Criar Conta</a>
-      </div>
-
-      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menu">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Abrir menu" aria-controls="navigationMenu" aria-expanded="false">
         <span></span>
         <span></span>
         <span></span>
       </button>
+      <div class="navigation-menu" id="navigationMenu">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="../index.html">Início</a></li>
+          <li><a href="servicos.html" class="active">Explorar Serviços</a></li>
+          <li><a href="../index.html#categorias">Categorias</a></li>
+          <li><a href="../index.html#como-funciona">Como Funciona</a></li>
+        </ul>
+
+        <div class="nav-actions" id="navActions">
+          <a href="login.html" class="btn-nav-login">Entrar</a>
+          <a href="cadastro.html" class="btn-nav-register">Criar Conta</a>
+        </div>
+      </div>
     </nav>
   </header>
 
@@ -54,7 +56,7 @@
           </svg>
           <input
             type="text"
-            id="searchInput" maxlength="120"
+            id="searchInput" aria-label="Buscar por serviço ou profissional" maxlength="120"
             placeholder="Busque por serviço ou profissional (ex: eletricista, diarista, fotógrafo...)"
             autocomplete="off"
           />
@@ -171,9 +173,9 @@
   </main>
 
   <!-- Modal Rápido de Detalhes / Solicitação -->
-  <div class="modal-backdrop hidden" id="serviceModal" role="dialog" aria-modal="true">
+  <dialog class="ui-dialog" id="serviceModal" aria-labelledby="modalTitle">
     <div class="modal-card">
-      <button class="modal-close" id="closeModalBtn" aria-label="Fechar">&times;</button>
+      <button type="button" class="modal-close" id="closeModalBtn" aria-label="Fechar detalhes">&times;</button>
       <span class="modal-category-tag" id="modalCategory">Categoria</span>
       <h2 id="modalTitle">Título do Serviço</h2>
       <p class="modal-provider" id="modalProvider">Prestador • Cidade</p>
@@ -187,10 +189,11 @@
         <span class="modal-rating" id="modalRating">★ 5.0</span>
       </div>
 
-      <a id="contactService" class="btn-confirm-request" target="_blank" rel="noopener">Conversar no WhatsApp</a>
-      <span id="noServicePhone">Telefone indisponível.</span>
+      <p id="hireMessage" role="status">Ao confirmar, a solicitação será registrada e o telefone do prestador ficará disponível para contato.</p>
+      <button type="button" id="hireServiceButton" class="btn-confirm-request">Confirmar contratação e liberar telefone</button>
+      <a id="contactService" class="btn-confirm-request hidden" target="_blank" rel="noopener">Conversar com o prestador no WhatsApp</a>
     </div>
-  </div>
+  </dialog>
 
   <!-- Rodapé Institucional -->
   <footer class="site-footer">
@@ -202,16 +205,11 @@
           <p>Sobral &amp; Serra da Ibiapaba - Ceará, Brasil • Conectando clientes e profissionais</p>
         </div>
       </div>
-
-      <nav class="footer-links" aria-label="Links institucionais">
-        <a href="#termos">Termos e condições de uso</a>
-        <a href="#conduta">Código de conduta</a>
-        <a href="#privacidade">Privacidade</a>
-        <a href="#seguranca">Dicas de segurança</a>
-      </nav>
     </div>
   </footer>
 
+  <div id="pageFeedback" class="hidden" role="status"></div>
+  <script src="../js/ui.js"></script>
   <script src="../js/api.js"></script>
   <script src="../js/servicos.js"></script>
 </body>
