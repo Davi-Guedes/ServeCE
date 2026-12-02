@@ -96,16 +96,25 @@ async function findPublicProfile(profileId) {
      FROM avaliacoes a
      INNER JOIN contratacoes ct ON ct.id = a.contratacao_id
      INNER JOIN servicos s ON s.id = ct.servico_id
-     WHERE s.perfil_id = ? AND a.moderacao = 'publicada'`,
+     WHERE s.perfil_id = ?
+       AND a.moderacao IN ('publicada', 'comentario_oculto')`,
     [profileId],
   );
 
   const [reviewRows] = await pool.execute(
-    `SELECT a.id, a.nota, a.comentario, a.data
+    `SELECT
+       a.id,
+       a.nota,
+       CASE
+         WHEN a.moderacao = 'publicada' THEN a.comentario
+         ELSE NULL
+       END AS comentario,
+       a.data
      FROM avaliacoes a
      INNER JOIN contratacoes ct ON ct.id = a.contratacao_id
      INNER JOIN servicos s ON s.id = ct.servico_id
-     WHERE s.perfil_id = ? AND a.moderacao = 'publicada'
+     WHERE s.perfil_id = ?
+       AND a.moderacao IN ('publicada', 'comentario_oculto')
      ORDER BY a.data DESC, a.id DESC
      LIMIT 10`,
     [profileId],
