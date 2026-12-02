@@ -31,7 +31,7 @@ test('public service listing applies the same filters to count and page queries'
       categoria_nome: 'Eletricista',
       nome_perfil: 'Eletricista do Centro',
       telefone: '88999990000',
-      media_avaliacao: '4.5',
+      media_avaliacao: '4.56',
     }]];
   });
 
@@ -61,7 +61,8 @@ test('public service listing applies the same filters to count and page queries'
 
   assert.equal(result.services.length, 1);
   assert.equal(result.services[0].id, 21);
-  assert.equal(result.services[0].media_avaliacao, 4.5);
+  assert.equal(result.services[0].media_avaliacao, 4.6);
+  assert.ok(calls[1].sql.includes("WHERE a.moderacao IN ('publicada', 'comentario_oculto')"));
   assert.deepEqual(result.pagination, {
     page: 2,
     limit: 5,
