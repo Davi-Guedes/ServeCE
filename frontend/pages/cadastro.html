@@ -40,67 +40,70 @@
           <div class="auth-header-row">
             <div>
               <h1 class="auth-title">Criar conta</h1>
-              <p class="auth-subtitle">Preencha seus dados para começar no ServeCE.</p>
+              <p class="auth-subtitle">Preencha os campos obrigatórios para criar sua conta.</p>
             </div>
             <img src="../assets/icon.png" alt="ServeCE" class="auth-corner-icon" />
           </div>
 
           <div class="auth-alert hidden" id="authAlert" role="alert"></div>
 
-          <form id="registerForm" class="auth-form">
-            <div class="pill-input-group">
-              <label for="regNome" class="sr-only">Nome completo</label>
-              <input
-                type="text"
-                id="regNome"
-                name="nome" maxlength="100"
-                placeholder="Nome completo"
-                required
-                autocomplete="name"
-              />
+          <form id="registerForm" class="auth-form" method="post">
+            <div class="auth-field">
+              <label for="regNome">Nome completo</label>
+              <div class="pill-input-group">
+                <input type="text" id="regNome" name="nome" autocomplete="name" required
+                  aria-describedby="regNomeError" maxlength="100" />
+              </div>
+              <p id="regNomeError" class="field-error" hidden></p>
             </div>
 
-            <div class="pill-input-group">
-              <label for="regEmail" class="sr-only">E-mail</label>
-              <input
-                type="email"
-                id="regEmail"
-                name="email" maxlength="150"
-                placeholder="E-mail"
-                required
-                autocomplete="email"
-              />
+            <div class="auth-field">
+              <label for="regEmail">E-mail</label>
+              <div class="pill-input-group">
+                <input type="email" id="regEmail" name="email" autocomplete="email" required
+                  aria-describedby="regEmailError" maxlength="150" autocapitalize="none" spellcheck="false" />
+              </div>
+              <p id="regEmailError" class="field-error" hidden></p>
             </div>
 
-            <div class="pill-input-group">
-              <label for="regSenha" class="sr-only">Senha</label>
-              <input
-                type="password"
-                id="regSenha"
-                name="senha"
-                placeholder="Crie uma senha (mín. 8 caracteres)"
-                minlength="8"
-                required
-                autocomplete="new-password"
-              />
-              <button type="button" class="toggle-password-btn" data-target="regSenha" aria-label="Mostrar senha">
-                Mostrar
-              </button>
+            <div class="auth-field">
+              <label for="regSenha">Senha</label>
+              <div class="pill-input-group">
+                <input type="password" id="regSenha" name="senha" autocomplete="new-password" required
+                  aria-describedby="regSenhaError passwordHint" minlength="8" />
+                <button type="button" class="toggle-password-btn" aria-controls="regSenha"
+                  aria-label="Mostrar senha">Mostrar</button>
+              </div>
+              <p id="passwordHint" class="field-hint">Use pelo menos 8 caracteres. O limite é de 72 bytes em UTF-8. Acentos e emojis podem ocupar mais de um byte.</p>
+              <p id="regSenhaError" class="field-error" hidden></p>
+            </div>
+
+            <div class="auth-field">
+              <label for="regConfirmacao">Confirmação da senha</label>
+              <div class="pill-input-group">
+                <input type="password" id="regConfirmacao" name="confirmacao" autocomplete="new-password" required
+                  aria-describedby="regConfirmacaoError" />
+                <button type="button" class="toggle-password-btn" aria-controls="regConfirmacao"
+                  aria-label="Mostrar confirmação da senha">Mostrar</button>
+              </div>
+              <p id="regConfirmacaoError" class="field-error" hidden></p>
             </div>
 
             <label class="provider-toggle-box">
               <input type="checkbox" id="isPrestador" name="is_prestador" />
               <div class="provider-toggle-text">
-                <strong>Quero também prestar serviços</strong>
+                <strong>Quero também prestar serviços (opcional)</strong>
                 <span>Após criar a conta, você poderá configurar seu perfil profissional.</span>
               </div>
             </label>
 
 
             <label class="checkbox-label terms-check">
-              <input type="checkbox" id="acceptTerms" required checked />
+              <input type="checkbox" id="acceptTerms" aria-describedby="acceptTermsError" required checked />
               <span>Concordo com os Termos de Uso e a Política de Privacidade. Os documentos ainda não estão disponíveis para consulta.</span>
             </label>
+
+            <p id="acceptTermsError" class="field-error" hidden></p>
 
             <button type="submit" class="btn-auth-submit" id="registerSubmitBtn">
               Criar conta

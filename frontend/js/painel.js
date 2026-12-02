@@ -10,11 +10,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   function report(error) {
     if (error.status === 401) {
       grid.classList.add('hidden');
-      if (!user) return location.replace('login.html');
+      const login = byId('loginAgain');
+      login.href = 'login.html?redirect=' + encodeURIComponent(location.pathname + location.hash);
+      if (!user) return location.replace(login.href);
+      byId('navPublicProfileLink').classList.add('hidden');
       if (modal.open) modal.close();
       feedback('Sua sessão expirou. Entre novamente para acessar o painel.', 'warning', message);
-      byId('loginAgain').classList.remove('hidden');
-      byId('loginAgain').focus();
+      login.classList.remove('hidden');
+      login.focus();
     } else {
       feedback(error.message, 'error');
     }
