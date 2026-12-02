@@ -47,6 +47,8 @@ test('busca textual procura no nome e na descrição e preserva os filtros da p�
     assert.match(call.sql, /s\.descricao LIKE \?/);
     assert.match(call.sql, /p\.nome_perfil LIKE \?/);
     assert.match(call.sql, /c\.nome LIKE \?/);
+    assert.ok(call.sql.includes('t_service.id = s.telefone_id'));
+    assert.ok(call.sql.includes('t_primary.principal = TRUE'));
     assert.deepEqual(call.values.slice(0, 4), Array(4).fill('%instalação%'));
   }
 

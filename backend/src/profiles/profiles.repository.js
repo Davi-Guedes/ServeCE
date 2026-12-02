@@ -87,6 +87,20 @@ async function findPublicProfile(profileId) {
      INNER JOIN categorias c ON c.id = s.categoria_id
      INNER JOIN perfis_profissionais p ON p.id = s.perfil_id
      WHERE p.id = ? AND s.status = 'ativo' AND c.ativa = TRUE
+       AND (
+         EXISTS (
+           SELECT 1
+           FROM telefones t_service
+           WHERE t_service.id = s.telefone_id
+             AND t_service.usuario_id = p.usuario_id
+         )
+         OR EXISTS (
+           SELECT 1
+           FROM telefones t_primary
+           WHERE t_primary.usuario_id = p.usuario_id
+             AND t_primary.principal = TRUE
+         )
+       )
      ORDER BY s.criado_em DESC, s.id DESC`,
     [profileId],
   );

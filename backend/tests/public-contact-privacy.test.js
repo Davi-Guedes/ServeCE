@@ -35,7 +35,8 @@ test('public service search does not query or return provider phone numbers', as
   const result = await servicesRepository.listPublic({ page: 1, limit: 12 });
 
   assert.equal(calls.length, 2);
-  assert.equal(calls[1].includes('telefones'), false);
+  assert.ok(calls[1].includes('t_primary.principal = TRUE'));
+  assert.equal(/t_(?:service|primary)\.numero/.test(calls[1]), false);
   assert.equal(Object.hasOwn(result.services[0], 'telefone'), false);
 });
 
@@ -67,6 +68,7 @@ test('public profile does not expose provider phone numbers in service details',
   const result = await profilesRepository.findPublicProfile(9);
 
   assert.equal(calls.length, 4);
-  assert.equal(calls[1].includes('telefones'), false);
+  assert.ok(calls[1].includes('t_primary.principal = TRUE'));
+  assert.equal(/t_(?:service|primary)\.numero/.test(calls[1]), false);
   assert.equal(Object.hasOwn(result.services[0], 'telefone'), false);
 });
