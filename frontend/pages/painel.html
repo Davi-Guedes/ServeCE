@@ -87,7 +87,30 @@
             <a href="servicos.html" class="btn-panel-primary">Explorar serviços</a>
           </div>
 
-          <div class="cards-stack" id="clientContractsList">Carregando suas contratações…</div>
+          <dl id="contractHistoryCounts" class="service-counts contract-history-counts" aria-label="Resumo das contratações">
+            <div><dt>Total de contratações</dt><dd id="historyTotal">0</dd></div>
+            <div><dt>Aguardando</dt><dd id="historyPending">0</dd></div>
+            <div><dt>Atendidas</dt><dd id="historyAttended">0</dd></div>
+            <div><dt>Não atendidas</dt><dd id="historyNotAttended">0</dd></div>
+          </dl>
+          <div class="contract-history-filters" role="search" aria-label="Filtrar histórico de contratações">
+            <div class="form-field">
+              <label for="contractHistorySearch">Buscar no histórico</label>
+              <input type="search" id="contractHistorySearch" placeholder="Serviço, profissional ou cidade..." maxlength="120" />
+            </div>
+            <div class="form-field">
+              <label for="contractHistoryStatus">Filtrar por status</label>
+              <select id="contractHistoryStatus">
+                <option value="todos">Todos os status</option>
+                <option value="contatado">Aguardando confirmação</option>
+                <option value="atendido">Atendidas</option>
+                <option value="nao_atendido">Não atendidas</option>
+              </select>
+            </div>
+            <button type="button" id="clearContractHistoryFilters" class="btn-action-sm btn-outline">Limpar filtros</button>
+          </div>
+          <p id="contractHistoryMessage" role="status" aria-live="polite">Carregando histórico...</p>
+          <div class="cards-stack" id="clientContractsList"></div>
         </div>
 
         <!-- =========================================

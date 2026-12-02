@@ -159,13 +159,15 @@ const contractListSelect = `SELECT
     cat.nome AS categoria_nome,
     p.nome_perfil AS perfil_nome,
     cliente.nome AS cliente_nome,
-    prestador.nome AS prestador_nome
+    prestador.nome AS prestador_nome,
+    av.id AS review_id
   FROM contratacoes ct
   INNER JOIN servicos s ON s.id = ct.servico_id
   INNER JOIN categorias cat ON cat.id = s.categoria_id
   INNER JOIN perfis_profissionais p ON p.id = s.perfil_id
   INNER JOIN usuarios cliente ON cliente.id = ct.usuario_id
-  INNER JOIN usuarios prestador ON prestador.id = p.usuario_id`;
+  INNER JOIN usuarios prestador ON prestador.id = p.usuario_id
+  LEFT JOIN avaliacoes av ON av.contratacao_id = ct.id`;
 
 async function listForClient(userId) {
   const [rows] = await pool.execute(

@@ -216,6 +216,12 @@ Exemplo de resposta:
 
 A resposta usa `401` quando não há sessão válida, `404` quando o serviço não existe e `409` quando o serviço não pode ser contratado, o usuário tenta contratar o próprio anúncio ou o prestador não tem telefone cadastrado.
 
+### Histórico de contratações do cliente
+
+A rota autenticada `GET /api/contracts/me` retorna o histórico de contratações da conta da sessão, incluindo serviço, categoria, perfil profissional, localização, data, status e confirmações de cliente e prestador. A consulta é restrita ao usuário autenticado no próprio SQL (`ct.usuario_id = ?`) e ordenada da mais recente para a mais antiga. Nenhum telefone é incluído nessa resposta.
+
+Na aba **Minhas Contratações** do painel, o cliente pode pesquisar por serviço, profissional, categoria ou localização e filtrar por status (`contatado`, `atendido` e `nao_atendido`). Os indicadores mostram o total e a distribuição por status. A busca e os filtros são aplicados aos dados do histórico retornados pela API, sem alterar os registros.
+
 ## Acompanhamento e confirmação de atendimento
 
 | Método | Rota | Acesso | Descrição |
@@ -232,6 +238,25 @@ Quando a resposta é positiva, a API registra somente a confirmação da parte q
 
 A confirmação é executada dentro de uma transação com bloqueio da linha da contratação, para evitar que respostas simultâneas sobrescrevam umas às outras. O painel mostra as contratações do cliente e os pedidos do prestador, o estado de cada confirmação e as ações correspondentes. A avaliação continua condicionada ao status `atendido` e à confirmação das duas partes.
 
+## Avaliações pós-contratação
+
+| Método | Rota | Acesso | Descrição |
+| --- | --- | --- | --- |
+| `POST` | `/api/reviews` | Autenticado | Registra uma avaliação do cliente para uma contratação concluída |
+
+Envie `{ "contract_id": 12, "nota": 5, "comentario": "Excelente atendimento." }`. A nota deve ser um inteiro de 1 a 5; o comentário é opcional e limitado a 2000 caracteres. O cliente é identificado pela sessão autenticada, nunca por um ID enviado no corpo.
+
+Somente o cliente dono da contratação pode avaliá-la. A contratação precisa estar com status `atendido` e conter as confirmações de cliente e prestador. Cada contratação aceita uma única avaliação. A operação bloqueia a linha da contratação e grava a avaliação em transação; o índice único e o trigger do banco continuam sendo a proteção final contra duplicidade e avaliação de contratação não concluída. Tentativas inválidas retornam `404` para contratação alheia/inexistente ou `409` quando a contratação não está apta ou já foi avaliada.
+
+A aba **Minhas Contratações** exibe o formulário de avaliação após a conclusão. Depois do envio, o histórico informa que a contratação já foi avaliada e não oferece um segundo envio.
+
 ## Uso no código
 
 Importe `pool` de `src/config/database.js` para executar consultas com `mysql2/promise`. Use placeholders `?` para valores recebidos externamente e sempre aguarde as consultas com `await`.
+
+
+### Reputação pública (média das notas)
+
+A reputação de cada perfil profissional é calculada com a média aritmética das notas das avaliações vinculadas às contratações dos serviços daquele perfil. A API retorna a média arredondada para uma casa decimal e a quantidade de avaliações consideradas; quando não existem avaliações públicas, a média é `null` e a quantidade é `0`. O catálogo utiliza a mesma regra para exibir a nota e ordenar os serviços por avaliação.
+
+Avaliações com moderação `publicada` ou `comentario_oculto` contam para a média. No segundo caso, a nota permanece pública, mas o comentário não é exibido. Avaliações com moderação `oculta` são excluídas tanto da média quanto da listagem pública. Assim, o total exibido corresponde exatamente às notas consideradas no cálculo.

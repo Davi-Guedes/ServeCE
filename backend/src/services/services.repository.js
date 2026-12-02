@@ -139,6 +139,7 @@ async function listPublic(filters) {
        FROM avaliacoes a
        INNER JOIN contratacoes ct ON ct.id = a.contratacao_id
        INNER JOIN servicos sa ON sa.id = ct.servico_id
+       WHERE a.moderacao IN ('publicada', 'comentario_oculto')
        GROUP BY sa.perfil_id
      ) reputacao ON reputacao.perfil_id = p.id
      WHERE ${whereSql}
@@ -150,7 +151,9 @@ async function listPublic(filters) {
   return {
     services: rows.map((row) => ({
       ...mapService(row),
-      media_avaliacao: row.media_avaliacao == null ? null : Number(row.media_avaliacao),
+      media_avaliacao: row.media_avaliacao == null
+        ? null
+        : Math.round(Number(row.media_avaliacao) * 10) / 10,
     })),
     pagination: { page, limit, total, total_pages: totalPages },
   };
