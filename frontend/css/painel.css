@@ -635,3 +635,41 @@
 .dashboard-content, .item-card { min-width: 0; overflow-wrap: anywhere; }
 .dashboard-main [role="status"]:not(:empty) { margin-bottom: 12px; }
 .dashboard-main button:disabled, #newServiceModal button:disabled { opacity: .55; cursor: not-allowed; }
+
+
+/* Histórico de contratações do cliente */
+.contract-history-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) minmax(180px, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff;
+}
+.contract-history-filters .form-field { min-width: 0; }
+.contract-history-filters label {
+  display: block;
+  margin-bottom: 6px;
+  color: #11007A;
+  font-size: .84rem;
+  font-weight: 700;
+}
+.contract-history-filters input,
+.contract-history-filters select {
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: #F3F5F8;
+  color: #14141F;
+  font: inherit;
+}
+.contract-history-counts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 700px) {
+  .contract-history-filters { grid-template-columns: 1fr; }
+  .contract-history-filters button { width: 100%; }
+  .contract-history-counts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
