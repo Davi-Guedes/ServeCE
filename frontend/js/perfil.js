@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     byId('profileJobsCount').textContent = services.length;
     byId('reviewCount').textContent = reputation.total_avaliacoes;
     byId('profileRating').textContent = reputation.media == null ? '—' : '★ ' + reputation.media.toFixed(1);
-    byId('reviewsSummary').textContent = reputation.total_avaliacoes + ' avaliação(ões)';
+    byId('reviewsSummary').textContent = reputation.total_avaliacoes + (reputation.total_avaliacoes === 1 ? ' avaliação' : ' avaliações');
     byId('profileVerticalRole').textContent = 'Profissional';
 
     for (const category of new Set(services.map((s) => s.categoria.nome))) {
@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       item.className = 'review-item';
       item.innerHTML = '<strong class="review-stars"></strong><p></p>';
       item.querySelector('strong').textContent = '★ ' + review.nota;
-      item.querySelector('p').textContent = review.comentario;
+      item.querySelector('p').textContent = review.comentario || 'Avaliação sem comentário.';
       byId('reviewsList').append(item);
     }
     if (!reviews.length) byId('reviewsList').textContent = 'Ainda não há avaliações.';
