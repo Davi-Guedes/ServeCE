@@ -111,3 +111,26 @@ WHERE (ct.usuario_id = @usuario_id OR p.usuario_id = @usuario_id)
       OR ct.conclusao_confirmada_prestador_em IS NULL
   )
 ORDER BY ct.data DESC, ct.id DESC;
+
+-- 5. Detalhe público de um anúncio pelo ID.
+SET @servico_id = 1;
+
+SELECT
+    s.id AS servico_id,
+    s.nome AS servico,
+    s.descricao,
+    c.nome AS categoria,
+    p.id AS perfil_id,
+    p.nome_perfil AS profissional,
+    s.valor_min,
+    s.bairro,
+    s.cidade
+FROM servicos AS s
+JOIN categorias AS c ON c.id = s.categoria_id
+JOIN perfis_profissionais AS p ON p.id = s.perfil_id
+JOIN usuarios AS u ON u.id = p.usuario_id
+WHERE s.id = @servico_id
+  AND s.status = 'ativo'
+  AND c.ativa = TRUE
+  AND p.status = 'ativo'
+  AND u.ativo = TRUE;
