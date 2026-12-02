@@ -62,3 +62,26 @@ LEFT JOIN contratacoes AS ct ON ct.servico_id = s.id
 LEFT JOIN avaliacoes AS a ON a.contratacao_id = ct.id
 GROUP BY p.id, p.nome_perfil
 ORDER BY p.id;
+
+-- 3. Situação das avaliações nas contratações de um cliente.
+-- Use o ID do cliente desejado. O valor 4 é dos dados de exemplo.
+SET @cliente_id = 4;
+
+SELECT
+    ct.id AS contratacao_id,
+    s.nome AS servico,
+    ct.status,
+    a.id AS avaliacao_id,
+    CASE
+        WHEN a.id IS NOT NULL THEN 'ja_avaliada'
+        WHEN ct.status = 'atendido'
+             AND ct.conclusao_confirmada_cliente_em IS NOT NULL
+             AND ct.conclusao_confirmada_prestador_em IS NOT NULL
+            THEN 'pode_avaliar'
+        ELSE 'indisponivel'
+    END AS situacao_da_avaliacao
+FROM contratacoes AS ct
+JOIN servicos AS s ON s.id = ct.servico_id
+LEFT JOIN avaliacoes AS a ON a.contratacao_id = ct.id
+WHERE ct.usuario_id = @cliente_id
+ORDER BY ct.data DESC, ct.id DESC;
