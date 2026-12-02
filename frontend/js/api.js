@@ -18,6 +18,7 @@ async function api(path, { method = 'GET', body, signal } = {}) {
     const detail = response.status < 500 && (data?.details?.[0]?.message || data?.error);
     const error = new Error(detail || 'O servidor não conseguiu concluir a operação. Tente novamente.');
     error.status = response.status;
+    error.field = data?.details?.[0]?.field;
     throw error;
   }
   return data;
