@@ -134,13 +134,17 @@ test('login rejects a wrong password for an existing active account', async (t) 
 
 test('login performs a password comparison against the dummy hash for an unknown account', async (t) => {
   t.mock.method(authRepository, 'findByEmail', async () => null);
-  // The dummy hash is used to reduce timing differences for unknown e-mails.
-  assert.match(DUMMY_PASSWORD_HASH, /^\$2[aby]\$/);
+  let comparedHash;
+  t.mock.method(bcrypt, 'compare', async (_password, hash) => {
+    comparedHash = hash;
+    return false;
+  });
 
   await assert.rejects(
     authService.login({ email: 'naoexiste@example.com', senha: PASSWORD }),
     (error) => error.status === 401,
   );
+  assert.equal(comparedHash, DUMMY_PASSWORD_HASH);
 });
 
 test('login rejects when the account disappears or becomes inactive before it is loaded', async (t) => {
