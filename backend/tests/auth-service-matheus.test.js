@@ -1,4 +1,8 @@
 process.env.JWT_SECRET ||= 'servece-test-secret-com-mais-de-32-bytes';
+process.env.DB_HOST ||= '127.0.0.1';
+process.env.DB_PORT ||= '3306';
+process.env.DB_NAME ||= 'servece_test';
+process.env.DB_USER ||= 'servece_test';
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
